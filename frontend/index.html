@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <base href="/">
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('color-scheme');
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) {
+            meta.content = pref === 'light' || pref === 'dark' ? pref : 'light dark';
+          }
+          var isDark = pref === 'dark' || (!pref && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InfraPulse AI — Intelligent Infrastructure Operations & Quality Governance</title>
+    <meta name="description" content="Intelligent Infrastructure. Connected Execution. Verified Quality. Advanced Project Monitoring, Contractor Allocation and AI Vision Inspection." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  </head>
+  <body class="antialiased selection:bg-[#2563EB] selection:text-white">
+    <div id="root"></div>
+    <script src="/local.js"></script>
+  </body>
+</html>

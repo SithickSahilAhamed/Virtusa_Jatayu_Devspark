@@ -1,0 +1,52 @@
+import {call,login,assert,log} from './qa-client.mjs';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+const after=process.argv[2]==='after';
+const file='persist-ids.local.json';
+const saved=after?JSON.parse(fs.readFileSync(file)): {};
+const vendor=await login('VENDOR');
+if(!after){
+ const profile=await call('/auth/me');
+ const data={...profile,department:'QA '+crypto.randomUUID().slice(0,8),dutyStation:'SQL restart test',role:'PLATFORM_ADMIN',status:'INACTIVE'};
+ const changed=await call('/auth/me',data,200,'PATCH');
+ assert.equal(changed.role,'VENDOR');
+ assert.equal(changed.status,'ACTIVE');
+ assert.equal(changed.department,data.department);
+ saved.department=data.department;
+ await call('/auth/me',{...data,email:'invalid'},400,'PATCH');
+ await call('/users',undefined,403);
+}
+assert.equal((await call('/auth/me')).department,saved.department);
+assert.ok((await call('/auth/me/activity')).some(r=>r.eventType==='OPERATOR_PROFILE_UPDATED'));
+const own=await call('/v1/analytics/vendors');
+assert.equal(own.length,1);
+assert.ok((await call('/v1/evidence')).evidence.every(x=>x.vendorId===own[0].vendorId));
+await login();
+if(!after){
+ const foreign=(await call('/v1/evidence')).evidence.find(e=>e.vendorId!==own[0].vendorId);
+ const r=(await call('/v1/human-reviews')).content.find(r=>r.findingsCount>0);
+ const detail=await call('/v1/human-reviews/'+r.id);
+ saved.review=r.id;
+ saved.checks=Object.fromEntries(detail.findings.map((f,i)=>[f.id,i%2===0]));
+ const path='/v1/human-reviews/'+r.id+'/checklist';
+ await call(path,{invalid:true},409,'PUT');
+ assert.deepEqual(await call(path,saved.checks,200,'PUT'),saved.checks);
+ await login('VENDOR');
+ await call(path,saved.checks,403,'PUT');
+ if(foreign)await call('/v1/evidence/'+foreign.id+'/file',undefined,403);
+ await login();
+ const e=(await call('/v1/evidence')).evidence[0];
+ saved.evidence=e.id;saved.hash=e.checksumSha256;
+ const payments=(await call('/v1/payment-requests?size=100')).content;
+ saved.payment=payments.find(p=>['PAID','AUTHORIZED','SETTLED_SIMULATED'].includes(p.status))?.id;
+ assert.ok(saved.payment);
+ fs.writeFileSync(file,JSON.stringify(saved));
+}
+const restored=await call('/v1/human-reviews/'+saved.review);
+assert.deepEqual(JSON.parse(restored.checklistJson),saved.checks);
+const bytes=await call('/v1/evidence/'+saved.evidence+'/file',undefined,200,'GET',true);
+assert.equal(createHash('sha256').update(bytes).digest('hex'),saved.hash);
+assert.ok((await call('/v1/payment-requests?size=100')).content.some(p=>p.id===saved.payment));
+assert.equal((await call('/v1/audit-events/integrity')).status,'VALID');
+fs.writeFileSync('persistence-'+(after?'after':'before')+'.json',JSON.stringify(log,null,1));
+console.log(after?'After':'Before',log.length,'passed. SQL profile, review, evidence bytes, payment and audit chain verified.');

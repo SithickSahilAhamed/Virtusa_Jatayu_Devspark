@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "cli": {
+    "analytics": false,
+    "cache": {
+      "enabled": false
+    }
+  },
+  "projects": {
+    "infrapulse": {
+      "projectType": "application",
+      "root": "frontend",
+      "sourceRoot": "frontend/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/frontend",
+            "browser": "frontend/src/main.ts",
+            "index": "frontend/index.html",
+            "tsConfig": "frontend/tsconfig.json",
+            "styles": [
+              "frontend/src/styles/index.css"
+            ],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "frontend/public"
+              }
+            ],
+            "optimization": {
+              "scripts": true,
+              "styles": true,
+              "fonts": false
+            }
+          },
+          "configurations": {
+            "development": {
+              "optimization": false,
+              "sourceMap": true
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "infrapulse:build:development",
+            "proxyConfig": "proxy.json",
+            "port": 3000,
+            "host": "127.0.0.1"
+          }
+        }
+      }
+    }
+  }
+}

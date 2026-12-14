@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"ES2022","module":"ES2022","moduleResolution":"bundler","allowJs":true,"skipLibCheck":true,"experimentalDecorators":true,"strict":false,"types":[]},"files":["src/main.ts"]}

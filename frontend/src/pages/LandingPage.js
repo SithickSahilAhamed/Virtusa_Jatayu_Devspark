@@ -1,0 +1,118 @@
+import {element,Fragment,localSignal,derive,observe,stable,reference,authState,themeState} from "../view";
+
+import { Activity, MapPin, ShieldCheck, Cpu, Database, Layers, CheckCircle2, Clock } from "../icons";
+import { healthService } from '../services/api';
+export const LandingPage = () => {
+    const [backendHealth, setBackendHealth] = localSignal({ status: 'PENDING' });
+    const [aiHealth, setAiHealth] = localSignal({ status: 'PENDING' });
+    const [lastChecked, setLastChecked] = localSignal(new Date());
+    const fetchHealth = async () => {
+        const [bRes, aRes] = await Promise.all([
+            healthService.checkBackendHealth(),
+            healthService.checkAiServiceHealth(),
+        ]);
+        setBackendHealth(bRes);
+        setAiHealth(aRes);
+        setLastChecked(new Date());
+    };
+    observe(() => {
+        fetchHealth();
+        const interval = setInterval(fetchHealth, 15000);
+        return () => clearInterval(interval);
+    }, []);
+    return (element("div", { className: "min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-brand-500 selection:text-white" },
+        element("div", { className: "fixed inset-0 pointer-events-none overflow-hidden" },
+            element("div", { className: "absolute top-[-10%] left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-brand-600/10 rounded-full blur-[120px]" }),
+            element("div", { className: "absolute top-[40%] right-[-10%] w-[600px] h-[400px] bg-blue-600/10 rounded-full blur-[100px]" })),
+        element("header", { className: "relative z-10 border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-xl" },
+            element("div", { className: "max-w-7xl mx-auto px-6 h-16 flex items-center justify-between" },
+                element("div", { className: "flex items-center space-x-3" },
+                    element("div", { className: "w-9 h-9 rounded-lg bg-gradient-to-tr from-brand-600 to-blue-400 p-[1px] shadow-glow" },
+                        element("div", { className: "w-full h-full bg-slate-950 rounded-lg flex items-center justify-center" },
+                            element(Layers, { className: "w-5 h-5 text-brand-400" }))),
+                    element("span", { className: "font-bold text-lg tracking-tight" },
+                        "InfraPulse ",
+                        element("span", { className: "text-brand-400 font-extrabold" }, "AI"))),
+                element("div", { className: "flex items-center space-x-3 text-xs" },
+                    element("div", { className: "flex items-center space-x-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800" },
+                        element("span", { className: "text-slate-400" }, "Foundation Stage:"),
+                        element("span", { className: "text-brand-400 font-semibold" }, "Stage 01 Complete"))))),
+        element("main", { className: "relative z-10 flex-1 max-w-7xl mx-auto px-6 pt-16 pb-20 flex flex-col justify-center" },
+            element("div", { className: "text-center max-w-3xl mx-auto mb-16" },
+                element("div", { className: "inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-400 text-xs font-medium mb-6" },
+                    element(Activity, { className: "w-3.5 h-3.5 animate-pulse" }),
+                    element("span", null, "Intelligent Infrastructure Platform Foundation")),
+                element("h1", { className: "text-4xl md:text-6xl font-extrabold tracking-tight mb-6" },
+                    element("span", { className: "block text-slate-100" }, "InfraPulse AI"),
+                    element("span", { className: "block text-2xl md:text-3xl font-medium text-slate-400 mt-2" }, "Intelligent Infrastructure Lifecycle & Quality Assurance Platform")),
+                element("p", { className: "text-base md:text-lg text-slate-400 leading-relaxed mb-8 max-w-2xl mx-auto" }, "A unified, multi-vendor coordination engine bridging PIN-code allocation, sequential dependency blocking, and automated computer vision quality inspection.")),
+            element("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto w-full mb-16" },
+                element("div", { className: "glass-card glass-card-hover rounded-xl p-6" },
+                    element("div", { className: "flex items-center justify-between mb-4" },
+                        element("div", { className: "flex items-center space-x-3" },
+                            element("div", { className: "p-2.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" },
+                                element(Database, { className: "w-5 h-5" })),
+                            element("div", null,
+                                element("h3", { className: "font-semibold text-sm text-slate-200" }, "Spring Boot Backend"),
+                                element("p", { className: "text-xs text-slate-400" }, "Java 21 \u2022 Port 8080"))),
+                        backendHealth.status === 'UP' ? (element("span", { className: "flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" },
+                            element(CheckCircle2, { className: "w-3 h-3" }),
+                            element("span", null, "ONLINE"))) : (element("span", { className: "flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20" },
+                            element(Clock, { className: "w-3 h-3" }),
+                            element("span", null, backendHealth.status)))),
+                    element("div", { className: "text-xs text-slate-400 border-t border-slate-800/80 pt-3 flex justify-between" },
+                        element("span", null, "Endpoint:"),
+                        element("code", { className: "text-slate-300 bg-slate-900 px-1.5 py-0.5 rounded" }, "GET /api/health"))),
+                element("div", { className: "glass-card glass-card-hover rounded-xl p-6" },
+                    element("div", { className: "flex items-center justify-between mb-4" },
+                        element("div", { className: "flex items-center space-x-3" },
+                            element("div", { className: "p-2.5 rounded-lg bg-brand-500/10 text-brand-400 border border-brand-500/20" },
+                                element(Cpu, { className: "w-5 h-5" })),
+                            element("div", null,
+                                element("h3", { className: "font-semibold text-sm text-slate-200" }, "AI Vision Service"),
+                                element("p", { className: "text-xs text-slate-400" }, "Python 3.11 \u2022 Port 8000"))),
+                        aiHealth.status === 'UP' ? (element("span", { className: "flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" },
+                            element(CheckCircle2, { className: "w-3 h-3" }),
+                            element("span", null, "ONLINE"))) : (element("span", { className: "flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20" },
+                            element(Clock, { className: "w-3 h-3" }),
+                            element("span", null, aiHealth.status)))),
+                    element("div", { className: "text-xs text-slate-400 border-t border-slate-800/80 pt-3 flex justify-between" },
+                        element("span", null, "Endpoint:"),
+                        element("code", { className: "text-slate-300 bg-slate-900 px-1.5 py-0.5 rounded" }, "GET /health"))),
+                element("div", { className: "glass-card glass-card-hover rounded-xl p-6" },
+                    element("div", { className: "flex items-center justify-between mb-4" },
+                        element("div", { className: "flex items-center space-x-3" },
+                            element("div", { className: "p-2.5 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20" },
+                                element(MapPin, { className: "w-5 h-5" })),
+                            element("div", null,
+                                element("h3", { className: "font-semibold text-sm text-slate-200" }, "PostGIS Database"),
+                                element("p", { className: "text-xs text-slate-400" }, "PostgreSQL 16 \u2022 Flyway"))),
+                        element("span", { className: "flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20" },
+                            element(CheckCircle2, { className: "w-3 h-3" }),
+                            element("span", null, "CONFIGURED"))),
+                    element("div", { className: "text-xs text-slate-400 border-t border-slate-800/80 pt-3 flex justify-between" },
+                        element("span", null, "Database:"),
+                        element("code", { className: "text-slate-300 bg-slate-900 px-1.5 py-0.5 rounded" }, "infrapulse_db")))),
+            element("div", { className: "max-w-4xl mx-auto w-full" },
+                element("h2", { className: "text-xs font-semibold text-slate-400 uppercase tracking-widest text-center mb-6" }, "Target Platform Architecture Pillars"),
+                element("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-4" },
+                    element("div", { className: "p-5 rounded-lg bg-slate-900/50 border border-slate-800 text-left" },
+                        element("div", { className: "flex items-center space-x-2 text-brand-400 text-sm font-semibold mb-2" },
+                            element(MapPin, { className: "w-4 h-4" }),
+                            element("span", null, "PIN-Code Work Allocation")),
+                        element("p", { className: "text-xs text-slate-400 leading-relaxed" }, "Centralized spatial partitioning ensuring non-conflicting multi-vendor coordination in overlapping zones.")),
+                    element("div", { className: "p-5 rounded-lg bg-slate-900/50 border border-slate-800 text-left" },
+                        element("div", { className: "flex items-center space-x-2 text-emerald-400 text-sm font-semibold mb-2" },
+                            element(ShieldCheck, { className: "w-4 h-4" }),
+                            element("span", null, "Dependency Engine")),
+                        element("p", { className: "text-xs text-slate-400 leading-relaxed" }, "Enforces strict sequencing: blocks road resurfacing until preceding trenching milestones receive certified approval.")),
+                    element("div", { className: "p-5 rounded-lg bg-slate-900/50 border border-slate-800 text-left" },
+                        element("div", { className: "flex items-center space-x-2 text-purple-400 text-sm font-semibold mb-2" },
+                            element(Cpu, { className: "w-4 h-4" }),
+                            element("span", null, "AI Vision Verification")),
+                        element("p", { className: "text-xs text-slate-400 leading-relaxed" }, "Photographic evidence validation with automated computer vision inspection and human review escalation."))))),
+        element("footer", { className: "relative z-10 border-t border-slate-900 py-6 text-center text-xs text-slate-500" },
+            element("p", null,
+                "InfraPulse AI \u2022 Architecture Foundation Stage 01 \u2022 ",
+                lastChecked.toLocaleTimeString()))));
+};

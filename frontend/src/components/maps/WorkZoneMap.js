@@ -1,0 +1,392 @@
+import {isDevMode} from '@angular/core';
+import {element,Fragment,localSignal,derive,observe,stable,reference,authState,themeState} from "../../view";
+
+import L from 'leaflet';
+
+import { Maximize2, MapPin, RotateCcw } from "../../icons";
+const escapeHtml = (unsafe) => {
+    if (unsafe === undefined || unsafe === null)
+        return '';
+    return String(unsafe)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+};
+const getMarkerColor = (status) => {
+    switch (status?.toUpperCase()) {
+        case 'ACTIVE':
+        case 'IN_PROGRESS':
+            return '#0D9488'; // InfraPulse Teal
+        case 'COMPLETED':
+            return '#10B981'; // Emerald Green
+        case 'BLOCKED':
+            return '#EF4444'; // Rose Red
+        case 'AVAILABLE':
+            return '#0284C7'; // Sky / Cyan
+        case 'INACTIVE':
+        default:
+            return '#64748B'; // Slate Grey
+    }
+};
+const createMarkerIcon = (isSelected, color) => {
+    const size = isSelected ? 34 : 26;
+    const pulseHtml = isSelected
+        ? `<span style="position: absolute; inset: -6px; border-radius: 50%; border: 2.5px solid ${color}; opacity: 0.75; animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>`
+        : '';
+    return L.divIcon({
+        className: 'infrapulse-zone-marker',
+        html: `
+      <div style="
+        position: relative;
+        width: ${size}px;
+        height: ${size}px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      ">
+        ${pulseHtml}
+        <div style="
+          width: ${size}px;
+          height: ${size}px;
+          background-color: ${color};
+          border: ${isSelected ? '3px solid #FFFFFF' : '2px solid #FFFFFF'};
+          border-radius: 50%;
+          box-shadow: ${isSelected
+            ? `0 0 0 3px ${color}, 0 6px 14px rgba(0,0,0,0.35)`
+            : '0 3px 8px rgba(0,0,0,0.25)'};
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: transform 0.2s ease, box-shadow 0.2s ease;
+          transform: ${isSelected ? 'scale(1.12)' : 'scale(1)'};
+        ">
+          <div style="
+            width: ${isSelected ? '10px' : '8px'};
+            height: ${isSelected ? '10px' : '8px'};
+            background-color: #FFFFFF;
+            border-radius: 50%;
+          "></div>
+        </div>
+      </div>
+    `,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2],
+        popupAnchor: [0, -size / 2 - 4],
+    });
+};
+const createPopupElement = (zone, color) => {
+    const div = document.createElement('div');
+    div.className = 'infrapulse-popup-content text-xs font-sans';
+    div.style.minWidth = '240px';
+    div.style.maxWidth = '290px';
+    div.innerHTML = `
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid rgb(var(--surface-border-rgb));">
+      <div>
+        <span style="
+          display: inline-block;
+          font-family: ui-monospace, monospace;
+          font-weight: 700;
+          font-size: 11px;
+          color: #2563EB;
+          background: rgba(37, 99, 235, 0.12);
+          padding: 2px 6px;
+          border-radius: 4px;
+          border: 1px solid rgba(59, 130, 246, 0.30);
+        ">${escapeHtml(zone.code)}</span>
+        <h4 style="margin: 4px 0 0; font-size: 13px; font-weight: 700; color: rgb(var(--ink-primary-rgb)); line-height: 1.3;">
+          ${escapeHtml(zone.name)}
+        </h4>
+      </div>
+      <span style="
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 9999px;
+        background: ${color}1A;
+        color: ${color};
+        border: 1px solid ${color}45;
+        white-space: nowrap;
+      ">${escapeHtml(zone.status)}</span>
+    </div>
+
+    <div style="font-size: 11px; color: rgb(var(--ink-secondary-rgb)); margin-bottom: 8px; line-height: 1.5;">
+      <div style="display: flex; align-items: center; gap: 4px;">
+        <span style="color: rgb(var(--ink-muted-rgb));">📍 Locality:</span>
+        <strong style="color: rgb(var(--ink-primary-rgb));">${escapeHtml(zone.locality || zone.region || 'General Sector')}</strong>
+      </div>
+      <div style="display: flex; align-items: center; gap: 4px;">
+        <span style="color: rgb(var(--ink-muted-rgb));">📮 Postal PIN:</span>
+        <strong style="color: rgb(var(--ink-primary-rgb)); font-family: ui-monospace, monospace;">${escapeHtml(zone.pinCode)}</strong>
+        ${zone.district ? `<span style="color: rgb(var(--ink-muted-rgb));">(${escapeHtml(zone.district)})</span>` : ''}
+      </div>
+    </div>
+
+    <div style="background: rgb(var(--surface-hover-rgb)); border: 1px solid rgb(var(--surface-border-rgb)); border-radius: 6px; padding: 6px 8px; font-size: 11px; margin-bottom: 8px;">
+      <div style="color: rgb(var(--ink-muted-rgb)); font-size: 10px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Associated Project</div>
+      <div style="color: #3B82F6; font-weight: 600; word-break: break-word;">
+        ${escapeHtml(zone.projectName || 'Infrastructure Works')}
+      </div>
+      <div style="margin-top: 4px; display: flex; justify-content: space-between; align-items: baseline; gap: 6px;">
+        <span style="color: rgb(var(--ink-muted-rgb)); white-space: nowrap;">Assigned Vendor:</span>
+        <strong style="color: rgb(var(--ink-primary-rgb)); text-align: right; word-break: break-word;">
+          ${escapeHtml(zone.assignedVendorName || 'Pending Allocation')}
+        </strong>
+      </div>
+      ${zone.currentWorkType
+        ? `<div style="margin-top: 4px; display: flex; justify-content: space-between; align-items: center; font-size: 10px;">
+              <span style="color: rgb(var(--ink-muted-rgb));">Work Type:</span>
+              <span style="color: rgb(var(--ink-secondary-rgb)); font-weight: 600;">${escapeHtml(zone.currentWorkType)}</span>
+            </div>`
+        : ''}
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; padding-top: 4px; border-top: 1px solid rgb(var(--surface-border-rgb));">
+      <span style="color: rgb(var(--ink-muted-rgb));">Assigned Tasks:</span>
+      <span style="font-weight: 700; color: #3B82F6;">
+        ${typeof zone.activeWork === 'number'
+        ? `${zone.activeWork} active`
+        : typeof zone.totalAssignments === 'number'
+            ? `${zone.totalAssignments} tasks`
+            : '0 active'}
+      </span>
+    </div>
+
+    ${zone.blockingReason
+        ? `<div style="margin-top: 6px; font-size: 10px; color: #EF4444; background: rgba(239, 68, 68, 0.12); padding: 4px 6px; border-radius: 4px; border: 1px solid rgba(239, 68, 68, 0.30);">
+            ⚠️ ${escapeHtml(zone.blockingReason)}
+          </div>`
+        : ''}
+
+    <div style="margin-top: 6px; padding-top: 4px; border-top: 1px dashed rgb(var(--surface-border-rgb)); font-size: 10px; color: rgb(var(--ink-muted-rgb)); font-family: ui-monospace, monospace; display: flex; justify-content: space-between;">
+      <span>GPS: ${zone.lat.toFixed(4)}°, ${zone.lng.toFixed(4)}°</span>
+      <span style="color: ${zone.isApproximate ? '#F59E0B' : '#10B981'}; font-weight: 600;">
+        ${zone.isApproximate ? 'Approximate Centroid' : 'GPS Verified (WGS 84)'}
+      </span>
+    </div>
+  `;
+    return div;
+};
+export const WorkZoneMap = ({ zones, selectedZoneId, onSelectZone, onResetFilters, height = '450px', className = '', }) => {
+    const mapContainerRef = reference(null);
+    const mapInstanceRef = reference(null);
+    const markersLayerRef = reference(null);
+    const markersMapRef = reference({});
+
+    // Filter only zones that have valid numerical coordinates
+    const validZones = derive(() => {
+        return zones.filter((z) => typeof z.lat === 'number' &&
+            typeof z.lng === 'number' &&
+            !isNaN(z.lat) &&
+            !isNaN(z.lng) &&
+            z.lat >= -90 &&
+            z.lat <= 90 &&
+            z.lng >= -180 &&
+            z.lng <= 180);
+    }, [zones]);
+    // Initial Map Construction (Runs ONCE on mount)
+    // The reference dev build remounts Leaflet after the first fit, retaining the ID set.
+    const lastZoneIdsRef = reference(isDevMode()?validZones.map(z=>z.id).sort().join(','):'');
+    observe(() => {
+        if (!mapContainerRef.current)
+            return;
+        if (mapInstanceRef.current)
+            return;
+        if (mapContainerRef.current._leaflet_id) {
+            return;
+        }
+        // Default center around Chennai corridor
+        const defaultCenter = [13.0827, 80.2707];
+        const map = L.map(mapContainerRef.current, {
+            center: defaultCenter,
+            zoom: 12,
+            zoomControl: true,
+            attributionControl: true,
+            scrollWheelZoom: true,
+            doubleClickZoom: true,
+            touchZoom: true,
+            dragging: true,
+            fadeAnimation: false, // Prevents tile flickering/fade delays
+        });
+        // Standard OpenStreetMap Tile Source with buffer preservation
+        const osmTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            minZoom: 3,
+            keepBuffer: 6, // Keeps off-screen tiles in memory so panning does not show grey gaps
+            updateWhenIdle: true, // Loads new tiles only after panning/zooming stabilizes
+            updateWhenZooming: false, // Prevents excessive tile churn during zoom animations
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
+        });
+        osmTileLayer.on('tileerror', (e) => {
+            console.warn('OpenStreetMap tile request notice:', e);
+        });
+        osmTileLayer.addTo(map);
+        // Create a dedicated feature group for markers to avoid touching tile layers
+        const markersLayer = L.featureGroup().addTo(map);
+        markersLayerRef.current = markersLayer;
+        mapInstanceRef.current = map;
+        // Trigger initial layout calculation cleanly
+        const initTimer = setTimeout(() => {
+            map.invalidateSize({ pan: false });
+        }, 120);
+        return () => {
+            clearTimeout(initTimer);
+            map.remove();
+            mapInstanceRef.current = null;
+            markersLayerRef.current = null;
+            markersMapRef.current = {};
+        };
+    }, []);
+    // Update Markers when validZones list changes
+    observe(() => {
+        const map = mapInstanceRef.current;
+        const markersLayer = markersLayerRef.current;
+        if (!map || !markersLayer)
+            return;
+        // Check if the actual set of zone IDs changed to avoid redundant bounds jumps
+        const currentZoneIds = validZones.map((z) => z.id).sort().join(',');
+        const zonesListChanged = lastZoneIdsRef.current !== currentZoneIds;
+        // Clear previous markers from group
+        markersLayer.clearLayers();
+        markersMapRef.current = {};
+        if (validZones.length === 0) {
+            lastZoneIdsRef.current = '';
+            return;
+        }
+        const latLngs = [];
+        validZones.forEach((zone) => {
+            const isSelected = zone.id === selectedZoneId;
+            const color = getMarkerColor(zone.status);
+            latLngs.push([zone.lat, zone.lng]);
+            const icon = createMarkerIcon(isSelected, color);
+            const marker = L.marker([zone.lat, zone.lng], {
+                icon,
+                title: `${zone.name} (${zone.code})`,
+                zIndexOffset: isSelected ? 1000 : 0,
+            });
+            const popupEl = createPopupElement(zone, color);
+            marker.bindPopup(popupEl, {
+                minWidth: 240,
+                maxWidth: 300,
+                maxHeight: 360,
+                className: 'infrapulse-map-popup',
+                autoPan: true, // Auto-pan so popup is always inside the visible canvas
+                autoPanPadding: [24, 24],
+                autoPanPaddingTopLeft: [30, 30],
+                keepInView: true,
+            });
+            marker.on('click', () => {
+                if (onSelectZone) {
+                    onSelectZone(zone);
+                }
+            });
+            marker.addTo(markersLayer);
+            markersMapRef.current[zone.id] = marker;
+        });
+        // Auto-fit bounds ONLY when the set of zones has changed (e.g. search/filter applied)
+        if (zonesListChanged) {
+            lastZoneIdsRef.current = currentZoneIds;
+            if (latLngs.length > 1) {
+                try {
+                    const bounds = L.latLngBounds(latLngs);
+                    map.fitBounds(bounds, {
+                        padding: [48, 48],
+                        maxZoom: 14,
+                        animate: false, // Instant fit to avoid tile churn
+                    });
+                }
+                catch (err) {
+                    console.warn('Error auto-fitting map bounds:', err);
+                }
+            }
+            else if (latLngs.length === 1) {
+                map.setView(latLngs[0], 14, { animate: false });
+            }
+        }
+    }, [validZones, onSelectZone]);
+    // Handle selectedZoneId change (smooth pan and open popup without recreating markers)
+    observe(() => {
+        const map = mapInstanceRef.current;
+        if (!map || !selectedZoneId)
+            return;
+        const marker = markersMapRef.current[selectedZoneId];
+        const selected = validZones.find((z) => z.id === selectedZoneId);
+        // Update marker styling (scale & zIndex) for all without re-adding layers
+        validZones.forEach((zone) => {
+            const m = markersMapRef.current[zone.id];
+            if (m) {
+                const isSel = zone.id === selectedZoneId;
+                const color = getMarkerColor(zone.status);
+                m.setIcon(createMarkerIcon(isSel, color));
+                m.setZIndexOffset(isSel ? 1000 : 0);
+            }
+        });
+        if (marker && selected) {
+            // Pan smoothly to selected location and open popup
+            map.panTo([selected.lat, selected.lng], { animate: true });
+            marker.openPopup();
+        }
+    }, [selectedZoneId, validZones]);
+    // Debounced Container Resize Handling
+    observe(() => {
+        const map = mapInstanceRef.current;
+        const container = mapContainerRef.current;
+        if (!map || !container)
+            return;
+        let resizeTimer = null;
+        const observer = new ResizeObserver((entries) => {
+            for (const entry of entries) {
+                if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
+                    if (resizeTimer)
+                        clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(() => {
+                        if (mapInstanceRef.current) {
+                            mapInstanceRef.current.invalidateSize({ pan: false, debounceMoveend: true });
+                        }
+                    }, 120);
+                }
+            }
+        });
+        observer.observe(container);
+        return () => {
+            if (resizeTimer)
+                clearTimeout(resizeTimer);
+            observer.disconnect();
+        };
+    }, [height]);
+    const handleResetView = stable(() => {
+        const map = mapInstanceRef.current;
+        if (!map || validZones.length === 0)
+            return;
+        if (validZones.length > 1) {
+            const latLngs = validZones.map((z) => [z.lat, z.lng]);
+            map.fitBounds(L.latLngBounds(latLngs), {
+                padding: [48, 48],
+                maxZoom: 14,
+                animate: true,
+            });
+        }
+        else if (validZones.length === 1) {
+            map.setView([validZones[0].lat, validZones[0].lng], 14, { animate: true });
+        }
+    }, [validZones]);
+    const isFillHeight = height === '100%';
+    return (element("div", { className: `relative rounded-xl overflow-hidden border border-surface-border bg-slate-100 shadow-card ${isFillHeight ? 'flex-1 h-full min-h-[380px] flex flex-col' : ''} ${className}` },
+        element("div", { ref: mapContainerRef, style: isFillHeight ? { width: '100%' } : { height, width: '100%' }, className: `z-0 ${isFillHeight ? 'flex-1 h-full min-h-[380px]' : ''}` }),
+        element("div", { className: "absolute top-3 left-14 z-[400] flex items-center gap-2 pointer-events-auto" }, validZones.length > 0 && (element("button", { type: "button", onClick: handleResetView, className: "flex items-center gap-1.5 px-2.5 py-1.5 bg-white/95 hover:bg-white text-slate-700 hover:text-slate-900 text-[11px] font-semibold rounded-lg border border-slate-200 shadow-sm backdrop-blur transition-colors", title: "Fit map bounds to all currently displayed work zones" },
+            element(Maximize2, { className: "w-3.5 h-3.5 text-blue-600" }),
+            element("span", null,
+                "Fit All Zones (",
+                validZones.length,
+                ")")))),
+        validZones.length === 0 && (element("div", { className: "absolute inset-0 z-[400] bg-slate-900/10 backdrop-blur-[2px] flex items-center justify-center p-6 pointer-events-none" },
+            element("div", { className: "bg-white/95 border border-slate-200 rounded-xl p-5 shadow-lg max-w-sm text-center pointer-events-auto" },
+                element(MapPin, { className: "w-8 h-8 text-blue-600 mx-auto mb-2" }),
+                element("h4", { className: "font-bold text-xs text-slate-800" }, "No Matching Work Zones"),
+                element("p", { className: "text-[11px] text-slate-500 mt-1 mb-3" }, "No registered work zones match the current search or filter criteria."),
+                onResetFilters && (element("button", { type: "button", onClick: onResetFilters, className: "inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-colors" },
+                    element(RotateCcw, { className: "w-3.5 h-3.5" }),
+                    "Reset Filters")))))));
+};

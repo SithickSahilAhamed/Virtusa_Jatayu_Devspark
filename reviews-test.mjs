@@ -1,0 +1,57 @@
+﻿import {call,login,ai,assert,log} from './qa-client.mjs';
+const admin=await login();
+const qa=await call('/v1/work-assignments/'+ai.assignmentId+'/quality-assessments',{});
+const q='/v1/quality/assessments/'+qa.id;
+const findingId=qa.findings.find(f=>f.outcome==='REQUIRES_PHYSICAL_MEASUREMENT').id;
+const r=await call(q+'/review');
+assert.equal(r.reviewStatus,'PENDING');
+assert.equal(r.findings.length,qa.findings.length);
+assert.ok(r.evidenceList.some(e=>e.detections.length===ai.totalDetections));
+const review='/v1/human-reviews/'+r.id;
+assert.equal((await call(q+'/human-review')).id,r.id);
+assert.equal((await call(q+'/human-review',{})).id,r.id);
+assert.equal((await call('/v1/human-reviews/assessment/'+qa.id)).id,r.id);
+assert.ok((await call('/v1/human-reviews?status=PENDING')).content.some(v=>v.id===r.id));
+for(const method of ['POST','PATCH'])assert.equal((await call(review+'/assign',{reviewerId:admin.id},200,method)).reviewStatus,'IN_REVIEW');
+const decide=(decisionType,expected=201)=>call(review+'/decisions',{decisionType,reason:'Local migration verification'},expected);
+await decide('APPROVED',400);
+const d=await decide('NEEDS_PHYSICAL_INSPECTION');
+assert.equal((await call(review+'/escalate',{escalationReason:'Local QA',assignedReviewerId:admin.id},201)).status,'OPEN');
+assert.equal((await call(review)).priority,'CRITICAL');
+const c=await call(q+'/corrective-actions',{actionType:'SITE_INSPECTION',description:'Local migration verification',findingId},201);
+const action='/v1/corrective-actions/'+c.id;
+assert.ok((await call('/v1/corrective-actions?status=OPEN')).content.some(a=>a.id===c.id));
+assert.equal((await call(q+'/corrective-actions'))[0].id,c.id);
+assert.equal((await call(action)).status,'OPEN');
+for(const method of ['POST','PATCH']){
+ assert.equal((await call(action+'/assign',{inspectorId:admin.id},200,method)).assignedInspectorId,admin.id);
+ assert.equal((await call(action+'/status',{status:'IN_PROGRESS'},200,method)).status,'IN_PROGRESS');
+}
+assert.equal((await call(action+'/submit',{evidenceId:ai.evidenceId})).evidenceList[0].evidenceId,ai.evidenceId);
+const verify=(status,method)=>call(action+'/verify',{status,reviewerRemarks:'Local migration verification'},200,method);
+await verify('VERIFICATION_FAILED','PATCH');
+const measurement={findingId,measurementType:'TRENCH_DEPTH',unit:'CENTIMETERS',measuredValue:25};
+await call(q+'/measurements',{},400);
+const m=await call(q+'/measurements',measurement,201);
+assert.equal(m.verificationStatus,'SPECIFICATION_REQUIRED');
+const fail=await call(q+'/measurements',{...measurement,specificationReference:'QA',minAcceptableValue:26},201);
+assert.equal(fail.verificationStatus,'VERIFIED_FAIL');
+await decide('APPROVED',400);
+assert.equal((await call(q+'/measurements')).length,2);
+for(const prefix of ['/v1/measurements/','/v1/quality/measurements/'])for(const method of ['POST','PATCH','PUT']){
+ await call(prefix+m.id+'/verify',{verificationStatus:'VERIFIED_PASS',remarks:'Local migration verification'},200,method);
+}
+assert.equal((await call(q)).findings.find(f=>f.id===findingId).outcome,'PASS');
+await verify('VERIFIED','PUT');assert.equal((await verify('CLOSED','POST')).status,'CLOSED');
+await call(action+'/submit',{evidenceId:ai.evidenceId},400);
+const decision=await decide('APPROVED');assert.equal(decision.previousDecisionId,d.id);
+for(const prefix of [review,q])for(const suffix of ['/decisions','/decision-history'])assert.equal((await call(prefix+suffix))[0].id,decision.id);
+assert.equal((await call(review)).reviewStatus,'COMPLETED');
+assert.equal((await call(q)).status,'PASS');
+assert.equal((await call('/v1/work-assignments/'+ai.assignmentId)).releaseStatus,'RELEASED');
+assert.equal((await call('/v1/audit-events/integrity')).status,'VALID');
+await login('VENDOR');await decide('REJECTED',403);await call(review,undefined,403);
+await call(action+'/verify',{status:'CLOSED',reviewerRemarks:'QA'},403);
+for(const path of ['/v1/vendors/me/corrective-actions','/v1/corrective-actions/my-actions'])assert.ok((await call(path)).some(v=>v.id===c.id));
+await login('FINANCE_OFFICER');await decide('APPROVED',403);
+console.log(log.length,'passed');

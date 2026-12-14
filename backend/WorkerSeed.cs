@@ -1,0 +1,63 @@
+using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
+public static class WorkerSeed
+{
+    public static async Task Run(InfraDb db)
+    {
+        if (await db.Workers.AnyAsync())
+            return;
+        var apexVendor = await db.Vendors.OrderBy(v => v.VendorCode).FirstOrDefaultAsync();
+        var metroProject = await db.Projects.OrderBy(p => p.ProjectCode).FirstOrDefaultAsync();
+        var adminUser = await db.Users.FirstOrDefaultAsync(u => u.Role == "PLATFORM_ADMIN");
+        if (apexVendor == null || metroProject == null || adminUser == null)
+            return;
+        var activeZone = await db.WorkZones.Where(z => z.ProjectId == metroProject.Id).OrderBy(z => z.ZoneCode).FirstOrDefaultAsync();
+        if (activeZone == null)
+            return;
+        var day = DateOnly.FromDateTime(DateTime.Now);
+        var now = DateTimeOffset.UtcNow;
+        string Id() => Guid.NewGuid().ToString();
+        var w1 = new WorkersRow { Id = Id(), CreatedAt = now, UpdatedAt = now, WorkerCode = "INF-WRK-2026-000001", FullName = "Ramesh Kumar", MobileNumber = "+91 98451 22334", Email = "ramesh.kumar@contractor-workforce.in", DateOfBirth = new DateOnly(1988, 5, 14), JobRole = "EXCAVATOR_OPERATOR", SkillsExperience = "10+ years operating heavy crawler excavators, micro-trenchers, and horizontal directional drilling rigs in dense urban utility corridors.", EmergencyContactName = "Lakshmi Kumar", EmergencyContactPhone = "+91 98451 99887", CurrentStatus = "ACTIVE_ON_SITE", CreatedBy = adminUser.Id };
+        db.Add(w1);
+        var w2 = new WorkersRow { Id = Id(), CreatedAt = now, UpdatedAt = now, WorkerCode = "INF-WRK-2026-000002", FullName = "Sunil Verma", MobileNumber = "+91 97110 55443", Email = "sunil.verma@contractor-workforce.in", DateOfBirth = new DateOnly(1992, 8, 20), JobRole = "ELECTRICIAN", SkillsExperience = "Certified high-voltage cable jointer and underground electrical utility conduit specialist.", EmergencyContactName = "Geeta Verma", EmergencyContactPhone = "+91 97110 99881", CurrentStatus = "ASSIGNED", CreatedBy = adminUser.Id };
+        db.Add(w2);
+        var w3 = new WorkersRow { Id = Id(), CreatedAt = now, UpdatedAt = now, WorkerCode = "INF-WRK-2026-000003", FullName = "Anil Deshmukh", MobileNumber = "+91 96550 33221", Email = "anil.deshmukh@apexinfra.com", DateOfBirth = new DateOnly(1995, 11, 3), JobRole = "GENERAL_WORKER", SkillsExperience = "Civil construction, trench bed preparation, and backfill compaction experience.", EmergencyContactName = "Kishore Deshmukh", EmergencyContactPhone = "+91 96550 11990", CurrentStatus = "PENDING_REVIEW", CreatedBy = adminUser.Id };
+        db.Add(w3);
+        var w4 = new WorkersRow { Id = Id(), CreatedAt = now, UpdatedAt = now, WorkerCode = "INF-WRK-2026-000004", FullName = "Deepak Naik", MobileNumber = "+91 95440 88776", DateOfBirth = new DateOnly(1990, 3, 12), JobRole = "MASON", SkillsExperience = "Precast chamber construction and asphalt paving support.", CurrentStatus = "REQUIRES_CORRECTION", CreatedBy = adminUser.Id };
+        db.Add(w4);
+        var w5 = new WorkersRow { Id = Id(), CreatedAt = now, UpdatedAt = now, WorkerCode = "INF-WRK-2026-000005", FullName = "Vikram Singh", MobileNumber = "+91 94330 11442", DateOfBirth = new DateOnly(1987, 9, 25), JobRole = "WELDER", SkillsExperience = "Structural welding and utility pipe joining.", CurrentStatus = "SUSPENDED", CreatedBy = adminUser.Id };
+        db.Add(w5);
+        db.Add(new WorkerVendorAssociationsRow { Id = Id(), WorkerId = w1.Id, VendorId = apexVendor.Id, StartDate = day.AddMonths(-6), AssociationStatus = "ACTIVE", CreatedAt = now });
+        db.Add(new WorkerConsentsRow { Id = Id(), WorkerId = w1.Id, ConsentType = "IDENTITY_AND_SAFETY_VERIFICATION", Purpose = "Explicit consent for infrastructure worksite safety compliance", RecordedBy = adminUser.Id, ConsentVersion = "1.0", GrantedAt = now });
+        db.Add(new WorkerIdentityVerificationsRow { Id = Id(), WorkerId = w1.Id, VerificationMethod = "OFFLINE_UIDAI_XML_CONSENT", VerificationReference = "XXXX-XXXX-4819", CreatedAt = now, VerificationStatus = "VERIFIED", VerifiedBy = adminUser.Id, VerifiedAt = now.AddDays(-30), ReviewNotes = "Offline Aadhaar XML verification confirmed. Match confidence: 100%." });
+        db.Add(new WorkerCertificationsRow { Id = Id(), WorkerId = w1.Id, CertificationType = "EXCAVATION_SAFETY", IssuingAuthority = "National Safety Council of India", IssueDate = day.AddMonths(-3), ExpiryDate = day.AddMonths(9), CreatedAt = now, VerificationStatus = "VERIFIED", CertificateNumber = "NSC-EXC-2025-8842", VerifiedBy = adminUser.Id, VerifiedAt = now.AddDays(-28) });
+        db.Add(new WorkerCertificationsRow { Id = Id(), WorkerId = w1.Id, CertificationType = "GENERAL_CONSTRUCTION_SAFETY", IssuingAuthority = "Infrastructure Skill Council", IssueDate = day.AddMonths(-5), ExpiryDate = day.AddMonths(7), CreatedAt = now, VerificationStatus = "VERIFIED", CertificateNumber = "ISC-GEN-2025-1102", VerifiedBy = adminUser.Id, VerifiedAt = now.AddDays(-28) });
+        db.Add(new WorkerApprovalsRow { Id = Id(), WorkerId = w1.Id, ReviewerId = adminUser.Id, Decision = "APPROVED", Reason = "Verified all identity documents, NSC excavation safety certification, and active vendor contract. Approved for worksite access.", DecidedAt = now });
+        db.Add(new WorkerProjectAssignmentsRow { Id = Id(), WorkerId = w1.Id, ProjectId = metroProject.Id, WorkZoneId = activeZone.Id, VendorId = apexVendor.Id, StartDate = day.AddDays(-10), EndDate = day.AddDays(20), RequiredRole = "EXCAVATOR_OPERATOR", AssignedBy = adminUser.Id, AssignmentStatus = "ACTIVE", CreatedAt = now });
+        var tokenw1 = "WRK-SEC-" + Guid.NewGuid().ToString("N") + "-" + Microsoft.AspNetCore.WebUtilities.WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(16));
+        db.Add(new WorkerQrCredentialsRow { Id = Id(), WorkerId = w1.Id, TokenHash = IdentityService.Hash(tokenw1), CredentialPayload = "INFRAPULSE:WRK:" + tokenw1 + ":" + w1.WorkerCode, IssuedAt = now, ExpiresAt = now.AddDays(180), CredentialStatus = "ACTIVE", IssuedBy = adminUser.Id });
+        db.Add(new WorkerSiteAccessRow { Id = Id(), WorkerId = w1.Id, ProjectId = metroProject.Id, WorkZoneId = activeZone.Id, EntryTime = now.AddHours(-3), AccessStatus = "ALLOW_ENTRY", RecordingOfficerId = adminUser.Id, BlockingReason = null, CreatedAt = now, DeviceReference = "GATE-TERMINAL-01" });
+        db.Add(new WorkerVendorAssociationsRow { Id = Id(), WorkerId = w2.Id, VendorId = apexVendor.Id, StartDate = day.AddMonths(-4), AssociationStatus = "ACTIVE", CreatedAt = now });
+        db.Add(new WorkerConsentsRow { Id = Id(), WorkerId = w2.Id, ConsentType = "IDENTITY_AND_SAFETY_VERIFICATION", Purpose = "DPDP consent for electrical utility worksite", RecordedBy = adminUser.Id, ConsentVersion = "1.0", GrantedAt = now });
+        db.Add(new WorkerIdentityVerificationsRow { Id = Id(), WorkerId = w2.Id, VerificationMethod = "MANUAL_REVIEW", VerificationReference = "XXXX-XXXX-6612", CreatedAt = now, VerificationStatus = "VERIFIED", VerifiedBy = adminUser.Id, VerifiedAt = now.AddDays(-20), ReviewNotes = "Government Driving License manual verification completed and verified against physical card copy." });
+        db.Add(new WorkerCertificationsRow { Id = Id(), WorkerId = w2.Id, CertificationType = "ELECTRICAL_SAFETY", IssuingAuthority = "Central Power Research Institute (CPRI)", IssueDate = day.AddMonths(-2), ExpiryDate = day.AddMonths(10), CreatedAt = now, VerificationStatus = "VERIFIED", CertificateNumber = "CPRI-ELEC-2025-4421", VerifiedBy = adminUser.Id, VerifiedAt = now.AddDays(-19) });
+        db.Add(new WorkerApprovalsRow { Id = Id(), WorkerId = w2.Id, ReviewerId = adminUser.Id, Decision = "APPROVED", Reason = "Verified CPRI electrical safety accreditation. Cleared for electrical worksites.", DecidedAt = now });
+        db.Add(new WorkerProjectAssignmentsRow { Id = Id(), WorkerId = w2.Id, ProjectId = metroProject.Id, WorkZoneId = activeZone.Id, VendorId = apexVendor.Id, StartDate = day.AddDays(-5), EndDate = day.AddDays(25), RequiredRole = "ELECTRICIAN", AssignedBy = adminUser.Id, AssignmentStatus = "ACTIVE", CreatedAt = now });
+        var tokenw2 = "WRK-SEC-" + Guid.NewGuid().ToString("N") + "-" + Microsoft.AspNetCore.WebUtilities.WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(16));
+        db.Add(new WorkerQrCredentialsRow { Id = Id(), WorkerId = w2.Id, TokenHash = IdentityService.Hash(tokenw2), CredentialPayload = "INFRAPULSE:WRK:" + tokenw2 + ":" + w2.WorkerCode, IssuedAt = now, ExpiresAt = now.AddDays(180), CredentialStatus = "ACTIVE", IssuedBy = adminUser.Id });
+        db.Add(new WorkerSiteAccessRow { Id = Id(), WorkerId = w2.Id, ProjectId = metroProject.Id, WorkZoneId = activeZone.Id, EntryTime = now.AddHours(-28), AccessStatus = "ALLOW_ENTRY", RecordingOfficerId = adminUser.Id, BlockingReason = null, CreatedAt = now, ExitTime = now.AddHours(-20), DeviceReference = "GATE-TERMINAL-01" });
+        db.Add(new WorkerVendorAssociationsRow { Id = Id(), WorkerId = w3.Id, VendorId = apexVendor.Id, StartDate = day, AssociationStatus = "ACTIVE", CreatedAt = now });
+        db.Add(new WorkerConsentsRow { Id = Id(), WorkerId = w3.Id, ConsentType = "IDENTITY_AND_SAFETY_VERIFICATION", Purpose = "Consent recorded by submitting vendor", RecordedBy = adminUser.Id, ConsentVersion = "1.0", GrantedAt = now });
+        db.Add(new WorkerIdentityVerificationsRow { Id = Id(), WorkerId = w3.Id, VerificationMethod = "OFFLINE_UIDAI_XML_CONSENT", VerificationReference = "XXXX-XXXX-9942", CreatedAt = now, VerificationStatus = "PENDING", ReviewNotes = "Submission queued for Project Manager verification" });
+        db.Add(new WorkerCertificationsRow { Id = Id(), WorkerId = w3.Id, CertificationType = "GENERAL_CONSTRUCTION_SAFETY", IssuingAuthority = "State Skill Development Mission", IssueDate = day.AddMonths(-1), ExpiryDate = day.AddMonths(11), CreatedAt = now, VerificationStatus = "PENDING", CertificateNumber = "SSDM-GEN-2026-0091" });
+        db.Add(new WorkerDocumentsRow { Id = Id(), WorkerId = w3.Id, DocumentType = "PHOTO_ID", SecureStorageReference = "vault://workers/INF-WRK-2026-000003/photo_id.pdf", OriginalFilename = "national_id_card.pdf", ContentType = "application/pdf", FileSize = 145020L, UploadedBy = adminUser.Id, DocumentStatus = "PENDING", UploadedAt = now });
+        db.Add(new WorkerDocumentsRow { Id = Id(), WorkerId = w3.Id, DocumentType = "SKILL_CERTIFICATE", SecureStorageReference = "vault://workers/INF-WRK-2026-000003/skill_cert.pdf", OriginalFilename = "construction_skills_certificate.pdf", ContentType = "application/pdf", FileSize = 310500L, UploadedBy = adminUser.Id, DocumentStatus = "PENDING", UploadedAt = now });
+        db.Add(new WorkerVendorAssociationsRow { Id = Id(), WorkerId = w4.Id, VendorId = apexVendor.Id, StartDate = day.AddDays(-7 * 2), AssociationStatus = "ACTIVE", CreatedAt = now });
+        db.Add(new WorkerIdentityVerificationsRow { Id = Id(), WorkerId = w4.Id, VerificationMethod = "MANUAL_REVIEW", VerificationReference = "XXXX-XXXX-7721", CreatedAt = now, VerificationStatus = "REQUIRES_CORRECTION", ReviewNotes = "Uploaded photo identity card is blurry and does not show clear issuing authority stamp. Re-upload high-resolution color scan." });
+        db.Add(new WorkerApprovalsRow { Id = Id(), WorkerId = w4.Id, ReviewerId = adminUser.Id, Decision = "CORRECTION_REQUESTED", Reason = "Government photo ID unreadable. Please upload clearer scan.", DecidedAt = now });
+        db.Add(new WorkerVendorAssociationsRow { Id = Id(), WorkerId = w5.Id, VendorId = apexVendor.Id, StartDate = day.AddMonths(-3), AssociationStatus = "ACTIVE", CreatedAt = now });
+        db.Add(new WorkerAccessSuspensionsRow { Id = Id(), WorkerId = w5.Id, Reason = "Mandatory PPE non-compliance: Worker was observed conducting oxy-acetylene pipe cutting without flame-retardant face shield and protective leather apron inside Zone 1.", ImposedBy = adminUser.Id, ReviewDate = day.AddDays(7), SuspensionStatus = "ACTIVE", StartTime = now });
+        db.Add(new WorkerIncidentsRow { Id = Id(), IncidentReference = "INC-2026-0001", ProjectId = metroProject.Id, WorkZoneId = activeZone.Id, WorkerId = w5.Id, IncidentType = "SAFETY_VIOLATION", Severity = "HIGH", Description = "Worker operated thermal welding equipment inside active trench without mandated safety visor. Temporary site access suspended pending safety re-briefing.", ReportedBy = adminUser.Id, ReportedAt = now, ImmediateActionTaken = "Work halted immediately. Worker escorted off site and safety suspension issued.", IncidentStatus = "UNDER_INVESTIGATION" });
+        await db.SaveChangesAsync();
+    }
+}

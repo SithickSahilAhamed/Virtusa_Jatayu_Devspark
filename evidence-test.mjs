@@ -1,0 +1,43 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+const base='http://127.0.0.1:8084/api';
+const input=fs.readFileSync(process.argv[2]);
+const hash=createHash('sha256').update(input).digest('hex');
+const [,email,password]=fs.readFileSync('reference/src/pages/LoginPage.tsx','utf8').match(/email: '([^']+)',\s*password: '([^']+)'/);
+let token,log=[];
+async function call(path,body,expected=200,method=body?'POST':'GET',binary=false){
+ const form=body instanceof FormData;
+ const res=await fetch(base+path,{method,headers:{...form?{}:{'Content-Type':'application/json'},...token?{Authorization:'Bearer '+token}:{}},body:form?body:JSON.stringify(body)});
+ log.push({path,method,expected,status:res.status,ok:res.status===expected});
+ fs.writeFileSync('evidence-results.json',JSON.stringify(log,null,2));
+ if(res.status!==expected)throw Error(path+': '+(await res.text()).slice(0,250));
+ return binary?Buffer.from(await res.arrayBuffer()):(await res.json()).data;
+}
+token=(await call('/auth/login',{email,password})).accessToken;
+const a=(await call('/v1/work-assignments?size=100')).content.find(a=>a.assignmentCode==='INF-WA-2026-001001');
+const z=await call('/v1/work-zones/'+a.workZoneId);
+const assignment='/v1/work-assignments/'+a.id+'/evidence';
+const upload=async()=>{
+ const form=new FormData();
+ form.append('files',new Blob([input],{type:'image/png'}),'01_login_page_desktop.png');
+ form.append('category','SUPPORTING_DOCUMENT');form.append('latitude',z.centerLatitude);form.append('longitude',z.centerLongitude);
+ return (await call(assignment,form,201))[0];
+};
+const e=await upload();
+const path='/v1/evidence/'+e.id;
+assert.equal(e.geofenceStatus,'VERIFIED');assert.equal(e.checksumSha256,hash);
+assert.ok((await call(assignment)).totalElements>0);
+assert.equal((await call(path)).id,e.id);
+assert.ok((await call(path+'/integrity')).integrityValid);
+assert.ok((await call(path+'/file',undefined,200,'GET',true)).equals(input));
+assert.equal((await call(path+'/preview',undefined,200,'GET',true))[0],255);
+const ai=await call(path+'/analyze',{});
+assert.equal(ai.processingStatus,'COMPLETED');assert.equal(ai.imageQuality.resolutionWidth,e.imageWidth);
+assert.equal((await call('/v1/ai/inferences/'+ai.id)).id,ai.id);
+assert.equal((await call(path+'/analysis'))[0].id,ai.id);
+const duplicate=await upload();assert.equal(duplicate.duplicateStatus,'DUPLICATE_CONFIRMED');
+const reviewed=await call(path+'/review',{reviewStatus:'PENDING_REVIEW'});assert.equal(reviewed.reviewStatus,'PENDING_REVIEW');
+assert.equal((await call('/v1/audit-events/integrity')).status,'VALID');
+console.log(log.length,'passed',ai.modelId,ai.processingStatus,e.imageWidth,e.imageHeight,ai.totalDetections,ai.imageQuality.qualityStatus);
+fs.writeFileSync('vision-result.json',JSON.stringify({hash,ai},null,2));

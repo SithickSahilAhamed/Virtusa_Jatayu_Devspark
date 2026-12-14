@@ -1,0 +1,57 @@
+import {call,login,assert,log} from './qa-client.mjs';
+import fs from 'node:fs';
+const manager=await login('PROJECT_MANAGER');
+const admin=await login();
+const user=()=>({fullName:manager.fullName,email:crypto.randomUUID()+'@example.invalid',password:crypto.randomUUID(),role:'PROJECT_MANAGER'});
+assert.equal((await call('/auth/register',user(),201)).role,'VENDOR');
+const created=await call('/users',user(),201);
+assert.equal(created.role,'PROJECT_MANAGER');
+assert.equal((await call('/users/'+created.id+'/role',{role:'FIELD_ENGINEER'},200,'PATCH')).role,'FIELD_ENGINEER');
+assert.equal((await call('/users/'+created.id+'/status',{status:'INACTIVE'},200,'PATCH')).status,'INACTIVE');
+const put=(p,b)=>call(p,b,200,'PUT'), patch=(p,b)=>call(p+'/status',b,200,'PATCH'),withdraw=p=>call(p,undefined,200,'DELETE');
+const project=(await call('/projects?size=100')).content.find(p=>p.projectCode && !p.projectName.includes('QA'));
+const vendor=(await call('/vendors?size=100')).content.find(v=>v.serviceCategories.includes('TRENCHING')&&!v.companyName.includes('QA'));
+const zone=(await call('/v1/work-zones?size=100')).content.find(z=>z.centerLatitude&&z.centerLongitude);
+for(const prefix of ['/v1','']){
+ const pp=prefix+'/projects',vp=prefix+'/vendors';
+ const tag=' QA '+Date.now();
+ const v={...vendor,companyName:vendor.companyName+tag,email:crypto.randomUUID()+'@example.invalid',registrationNumber:null,gstNumber:null,userId:null};
+ const p={...project,projectName:project.projectName+tag,projectManagerId:null};
+ const vendorId=(await call(vp,v,201)).id;
+ const projectId=(await call(pp,p,201)).id;
+ const vpath=vp+'/'+vendorId,ppath=pp+'/'+projectId;
+ await put(vpath,{...v,city:zone.locality});
+ await put(ppath,{...p,description:zone.zoneName});
+ await put(ppath+'/manager',{managerId:manager.id});
+ await patch(vpath,{status:'ACTIVE'});await patch(ppath,{status:'ACTIVE'});
+ assert.equal((await call(vpath)).status,'ACTIVE');
+ assert.equal((await call(ppath)).projectManager.id,manager.id);
+ await call(ppath+'/vendors',{vendorId},201);
+ if(prefix){
+  const z=await call('/v1/work-zones',{...zone,projectId},201);
+  const zp='/v1/work-zones/'+z.id;
+  await put(zp,{...z,description:p.projectName});
+  const dep=await call('/v1/work-dependencies',{projectId,predecessorWorkType:'TRENCHING',successorWorkType:'BACKFILLING'},201);
+  const dp='/v1/work-dependencies/'+dep.id;
+  await put(dp,{priority:2});await patch(dp,{isActive:false});
+  const input={projectId,vendorId,workZoneId:z.id,title:z.zoneName,workType:'TRENCHING',plannedStartDate:p.startDate,targetEndDate:p.targetEndDate,priority:'MEDIUM'};
+  const a=await call('/v1/work-assignments',input,201);
+  const ap='/v1/work-assignments/'+a.id;
+  await put(ap,{...input,priority:'HIGH'});
+  assert.equal((await patch(ap,{status:'ACCEPTED'})).status,'ACCEPTED');
+  const form=new FormData();
+  form.append('files',new Blob([fs.readFileSync(process.argv[2])],{type:'image/png'}),'01_login_page_desktop.png');
+  form.append('category','SUPPORTING_DOCUMENT');form.append('latitude',z.centerLatitude);form.append('longitude',z.centerLongitude);
+  const [e]=await call(ap+'/evidence',form,201);
+  await withdraw('/v1/evidence/'+e.id);
+  await call(ap+'/cancel',{reason:tag});
+  assert.equal((await call(ap)).status,'CANCELLED');
+  await patch(zp,{status:'INACTIVE',reason:tag});
+  await call(ppath+'/activity');await call(vpath+'/activity');
+  await call('/v1/audit-events/entity/PROJECT/'+projectId);
+  await call('/v1/audit-events/users/'+admin.id);
+ }
+ await withdraw(ppath+'/vendors/'+vendorId);
+}
+assert.equal((await call('/v1/audit-events/integrity')).status,'VALID');
+console.log(log.length,'passed');

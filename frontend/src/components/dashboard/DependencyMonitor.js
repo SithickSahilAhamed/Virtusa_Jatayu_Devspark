@@ -1,0 +1,123 @@
+import {element,Fragment,localSignal,derive,observe,stable,reference,authState,themeState} from "../../view";
+
+import { routeNavigate } from '../../navigation';
+import { ShieldAlert, CheckCircle2, AlertTriangle, ArrowRight, ExternalLink, Lock, Unlock, UserCheck } from "../../icons";
+export const DependencyMonitor = ({ blockedAssignments, readyAssignments, totalBlocked, totalReady, }) => {
+    const navigate = routeNavigate();
+    const [activeTab, setActiveTab] = localSignal('BLOCKED');
+    return (element("div", { className: "bg-white rounded-xl p-5 border border-surface-border shadow-card flex flex-col justify-between" },
+        element("div", { className: "flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-3 border-b border-surface-border gap-3" },
+            element("div", null,
+                element("h3", { className: "font-bold text-sm text-ink-primary flex items-center gap-2" },
+                    element(ShieldAlert, { className: "w-4 h-4 text-rose-600" }),
+                    "Dependency & Work Readiness Monitor"),
+                element("p", { className: "text-xs text-ink-secondary" }, "Stage 06 Engine: Real-time prerequisite validation and structural clearance tracking")),
+            element("div", { className: "flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs" },
+                element("button", { type: "button", onClick: () => setActiveTab('BLOCKED'), className: `flex items-center gap-1.5 px-3 py-1 rounded-md font-semibold transition-all ${activeTab === 'BLOCKED'
+                        ? 'bg-rose-600 text-white shadow-sm'
+                        : 'text-slate-600 hover:text-ink-primary'}` },
+                    element(Lock, { className: "w-3.5 h-3.5" }),
+                    element("span", null,
+                        "Blocked (",
+                        totalBlocked,
+                        ")")),
+                element("button", { type: "button", onClick: () => setActiveTab('READY'), className: `flex items-center gap-1.5 px-3 py-1 rounded-md font-semibold transition-all ${activeTab === 'READY'
+                        ? 'bg-emerald-600 text-white shadow-sm'
+                        : 'text-slate-600 hover:text-ink-primary'}` },
+                    element(Unlock, { className: "w-3.5 h-3.5" }),
+                    element("span", null,
+                        "Ready for Next Stage (",
+                        totalReady,
+                        ")")))),
+        activeTab === 'BLOCKED' && (element("div", { className: "space-y-3" }, blockedAssignments.length === 0 ? (element("div", { className: "text-center py-8 text-xs text-ink-muted bg-slate-50 rounded-lg border border-dashed border-slate-200" },
+            element(CheckCircle2, { className: "w-6 h-6 text-emerald-500 mx-auto mb-1.5" }),
+            element("p", { className: "font-semibold text-ink-primary" }, "Zero Blocked Assignments"),
+            element("p", { className: "text-[11px] mt-0.5" }, "All work packages have their prerequisites satisfied and cleared."))) : (element("div", { className: "overflow-x-auto" },
+            element("table", { className: "w-full text-left border-collapse text-xs" },
+                element("thead", null,
+                    element("tr", { className: "bg-rose-50/60 text-rose-900 border-b border-rose-200" },
+                        element("th", { className: "py-2.5 px-3 font-semibold" }, "Current Activity"),
+                        element("th", { className: "py-2.5 px-3 font-semibold" }, "Required Prerequisite"),
+                        element("th", { className: "py-2.5 px-3 font-semibold" }, "Work Zone & Corridor"),
+                        element("th", { className: "py-2.5 px-3 font-semibold" }, "Predecessor Status"),
+                        element("th", { className: "py-2.5 px-3 font-semibold" }, "Blocking Reason"),
+                        element("th", { className: "py-2.5 px-3 font-semibold text-right" }, "Action Required"))),
+                element("tbody", { className: "divide-y divide-slate-100" }, blockedAssignments.map((item, idx) => (element("tr", { key: `${item.assignmentId}-${idx}`, onClick: () => navigate(`/work-allocation/${item.assignmentId || item.assignmentCode}`), className: "hover:bg-rose-50/30 transition-colors cursor-pointer group" },
+                    element("td", { className: "py-2.5 px-3" },
+                        element("div", { className: "font-mono text-[11px] font-bold text-navy-800 flex items-center gap-1 group-hover:text-blue-600" },
+                            item.assignmentCode,
+                            element(ExternalLink, { className: "w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" })),
+                        element("div", { className: "font-medium text-ink-primary" }, item.title),
+                        element("div", { className: "text-[10px] text-ink-muted" },
+                            "Vendor: ",
+                            item.assignedVendorName)),
+                    element("td", { className: "py-2.5 px-3" },
+                        element("span", { className: "font-bold text-ink-primary block" }, item.requiredPredecessorWorkTypeDisplayName),
+                        item.predecessorAssignmentCode && item.predecessorAssignmentCode !== 'NONE' && (element("span", { className: "font-mono text-[10px] text-ink-muted block mt-0.5" },
+                            "Code: ",
+                            item.predecessorAssignmentCode)),
+                        item.predecessorVendorName && item.predecessorVendorName !== 'Unassigned' && (element("span", { className: "text-[10px] text-ink-secondary block" },
+                            "By: ",
+                            item.predecessorVendorName))),
+                    element("td", { className: "py-2.5 px-3" },
+                        element("div", { className: "font-medium text-ink-primary" }, item.workZoneName),
+                        element("span", { className: "text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-700" },
+                            "PIN ",
+                            item.pincode)),
+                    element("td", { className: "py-2.5 px-3" },
+                        element("div", { className: "space-y-0.5" },
+                            element("span", { className: "inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-100 text-slate-800 border border-slate-200" }, item.predecessorStatus),
+                            element("span", { className: `block text-[10px] font-semibold ${item.releaseStatus === 'REJECTED'
+                                    ? 'text-rose-600'
+                                    : item.releaseStatus === 'PENDING_RELEASE'
+                                        ? 'text-amber-600'
+                                        : 'text-slate-500'}` }, item.releaseStatus))),
+                    element("td", { className: "py-2.5 px-3 max-w-[220px]" },
+                        element("p", { className: "text-[11px] text-rose-700 line-clamp-2" }, item.blockingReason)),
+                    element("td", { className: "py-2.5 px-3 text-right" },
+                        element("button", { type: "button", onClick: (e) => {
+                                e.stopPropagation();
+                                navigate(`/work-allocation/${item.assignmentId || item.assignmentCode}`);
+                            }, className: "inline-flex items-center gap-1 px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold border border-rose-200 text-[10px] text-left transition-colors", title: "Inspect blocked work assignment details" },
+                            element(AlertTriangle, { className: "w-3 h-3 shrink-0" }),
+                            element("span", null, item.requiredAction)))))))))))),
+        activeTab === 'READY' && (element("div", { className: "space-y-3" }, readyAssignments.length === 0 ? (element("div", { className: "text-center py-8 text-xs text-ink-muted bg-slate-50 rounded-lg border border-dashed border-slate-200" },
+            element("p", { className: "font-semibold text-ink-primary" }, "No Ready Packages"),
+            element("p", { className: "text-[11px] mt-0.5" }, "No unstarted assignments with cleared prerequisites currently exist."))) : (element("div", { className: "overflow-x-auto" },
+            element("table", { className: "w-full text-left border-collapse text-xs" },
+                element("thead", null,
+                    element("tr", { className: "bg-emerald-50/60 text-emerald-900 border-b border-emerald-200" },
+                        element("th", { className: "py-2.5 px-3 font-semibold" }, "Ready Activity"),
+                        element("th", { className: "py-2.5 px-3 font-semibold" }, "Work Type"),
+                        element("th", { className: "py-2.5 px-3 font-semibold" }, "Zone & PIN"),
+                        element("th", { className: "py-2.5 px-3 font-semibold" }, "Assigned Vendor"),
+                        element("th", { className: "py-2.5 px-3 font-semibold" }, "Prerequisite Status"),
+                        element("th", { className: "py-2.5 px-3 font-semibold text-right" }, "Recommended Action"))),
+                element("tbody", { className: "divide-y divide-slate-100" }, readyAssignments.map((item, idx) => (element("tr", { key: `${item.assignmentId}-${idx}`, onClick: () => navigate(`/work-allocation/${item.assignmentId || item.assignmentCode}`), className: "hover:bg-emerald-50/30 transition-colors cursor-pointer group" },
+                    element("td", { className: "py-2.5 px-3" },
+                        element("div", { className: "font-mono text-[11px] font-bold text-navy-800 flex items-center gap-1 group-hover:text-emerald-700" },
+                            item.assignmentCode,
+                            element(ExternalLink, { className: "w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" })),
+                        element("div", { className: "font-medium text-ink-primary" }, item.title)),
+                    element("td", { className: "py-2.5 px-3 font-medium text-ink-primary" }, item.workTypeDisplayName),
+                    element("td", { className: "py-2.5 px-3" },
+                        element("div", { className: "font-medium text-ink-primary" }, item.workZoneName),
+                        element("span", { className: "text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-700" },
+                            "PIN ",
+                            item.pincode)),
+                    element("td", { className: "py-2.5 px-3 text-ink-secondary" },
+                        element("div", { className: "flex items-center gap-1" },
+                            element(UserCheck, { className: "w-3 h-3 text-blue-600" }),
+                            element("span", null, item.assignedVendorName))),
+                    element("td", { className: "py-2.5 px-3" },
+                        element("span", { className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" },
+                            element(CheckCircle2, { className: "w-3 h-3" }),
+                            "PREREQUISITES CLEARED")),
+                    element("td", { className: "py-2.5 px-3 text-right" },
+                        element("button", { type: "button", onClick: (e) => {
+                                e.stopPropagation();
+                                navigate(`/work-allocation/${item.assignmentId || item.assignmentCode}`);
+                            }, className: "inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold border border-emerald-200 text-[10px] transition-colors", title: "Inspect ready work assignment details" },
+                            element("span", null, item.action),
+                            element(ArrowRight, { className: "w-3 h-3 shrink-0" }))))))))))))));
+};
