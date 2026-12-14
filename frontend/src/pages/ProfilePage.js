@@ -1,3 +1,4 @@
+import {Delegations} from './Delegations';
 import {element,Fragment,localSignal,derive,observe,stable,reference,authState,themeState} from "../view";
 
 import { routeNavigate } from '../navigation';
@@ -9,73 +10,6 @@ import {backendClient} from '../services/api';
 import { ThemeSwitcher } from '../components/common/ThemeSwitcher';
 
 import { User, Mail, Phone, ShieldCheck, Clock, Key, LogOut, CheckCircle2, Lock, Briefcase, ArrowRight, Copy, Check, Building, HardHat, Landmark, Pencil, RotateCcw, Sparkles, Search, X, Save, MapPin, Shield, Layers, Palette } from "../icons";
-const AVAILABLE_PERSONAS = [
-    {
-        role: 'FIELD_ENGINEER',
-        name: 'Kavita Reddy (Field QA)',
-        email: 'field@infrapulse.gov.in',
-        department: 'Infrastructure Operations & Governance',
-        dutyStation: 'Bengaluru Urban Corridor (HQ)',
-        phone: '+91 80 2297 5000',
-        title: 'Field Engineering & Civil Works Supervisor',
-        badge: 'FIELD_ENGINEER',
-        icon: HardHat,
-        permCount: 8,
-        description: 'Field civil supervision, utility prerequisite checks, and physical measurements.'
-    },
-    {
-        role: 'PLATFORM_ADMIN',
-        name: 'Platform Administrator',
-        email: 'admin@infrapulse.gov.in',
-        department: 'Platform Enterprise Governance & Architecture',
-        dutyStation: 'Central Command Operations',
-        phone: '+91 80 2297 5001',
-        title: 'Infrastructure Platform Administrator',
-        badge: 'PLATFORM_ADMIN',
-        icon: ShieldCheck,
-        permCount: 13,
-        description: 'Platform-wide governance, operator role provisioning, and cryptographic audit integrity.'
-    },
-    {
-        role: 'PROJECT_MANAGER',
-        name: 'Priya Sharma (PM)',
-        email: 'pm@infrapulse.gov.in',
-        department: 'Municipal Urban Works & Project Management',
-        dutyStation: 'Regional Infrastructure PMO',
-        phone: '+91 80 2297 5002',
-        title: 'Infrastructure Project Manager',
-        badge: 'PROJECT_MANAGER',
-        icon: Building,
-        permCount: 8,
-        description: 'Project portfolio lifecycle, contractor allocation, and DAG prerequisite conflict resolution.'
-    },
-    {
-        role: 'FINANCE_OFFICER',
-        name: 'Rohan Mehta (Finance)',
-        email: 'finance@infrapulse.gov.in',
-        department: 'Municipal Finance & Commercial Governance',
-        dutyStation: 'Fiscal Oversight Directorate',
-        phone: '+91 80 2297 5003',
-        title: 'Municipal Finance & Commercial Governance Officer',
-        badge: 'FINANCE_OFFICER',
-        icon: Landmark,
-        permCount: 6,
-        description: 'Fiscal governance of contracts, invoice auditing, and simulated milestone disbursements.'
-    },
-    {
-        role: 'VENDOR',
-        name: 'Apex Infrastructure Ltd (Vendor)',
-        email: 'vendor@infrapulse.gov.in',
-        department: 'Apex Infrastructure Prime Contracting Division',
-        dutyStation: 'Field Operations Unit - East',
-        phone: '+91 80 2297 5004',
-        title: 'Authorized Infrastructure Contractor',
-        badge: 'VENDOR',
-        icon: HardHat,
-        permCount: 3,
-        description: 'Field work package execution, photographic evidence capture, and milestone completion.'
-    }
-];
 const PERMISSION_DESCRIPTIONS = {
     VIEW_OVERVIEW: { label: 'Operations Command Center', desc: 'Read access to operations metrics & KPIs', category: 'VIEW' },
     MANAGE_USERS: { label: 'User Provisioning & Roles', desc: 'Manage platform accounts & authorization', category: 'MANAGE' },
@@ -103,7 +37,6 @@ export const ProfilePage = () => {
     const [copiedId, setCopiedId] = localSignal(false);
     const [isEditModalOpen, setIsEditModalOpen] = localSignal(false);
     const [isSubmitting, setIsSubmitting] = localSignal(false);
-    const [isSwitchingPersona, setIsSwitchingPersona] = localSignal(false);
     // Permission filtering state
     const [permSearch, setPermSearch] = localSignal('');
     const [permCategoryFilter, setPermCategoryFilter] = localSignal('ALL');
@@ -253,26 +186,6 @@ export const ProfilePage = () => {
             setIsSubmitting(false);
         }
     };
-    // Handle switching persona / role
-    const handleSelectPersona = async (persona) => {
-        if (user?.role === persona.role && user?.fullName === persona.name)
-            return;
-        setIsSwitchingPersona(true);
-        try {
-        await switchRole(persona.role,persona.name,persona.email);
-        }
-        catch (err) {
-            console.error('Failed to switch role:', err);
-        }
-        finally {
-            setIsSwitchingPersona(false);
-        }
-    };
-    // Reset to default Field QA operator
-    const handleResetDefaults = async () => {
-        const defaultPersona = AVAILABLE_PERSONAS[0]; // Field Engineer
-        await handleSelectPersona(defaultPersona);
-    };
     // Filter permissions based on search and category
     const filteredPermissions = derive(() => {
         return permissions.filter((perm) => {
@@ -294,9 +207,6 @@ export const ProfilePage = () => {
                 element("button", { type: "button", onClick: () => setIsEditModalOpen(true), className: "px-3.5 py-2 text-xs font-semibold bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg transition-colors flex items-center gap-2 shadow-sm whitespace-nowrap shrink-0", title: "Edit Operator Profile Credentials" },
                     element(Pencil, { className: "w-3.5 h-3.5" }),
                     element("span", null, "Edit Profile Details")),
-                element("button", { type: "button", onClick: handleResetDefaults, className: "px-3 py-2 text-xs font-semibold bg-white hover:bg-slate-50 text-slate-900 border border-slate-200/90 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0", title: "Reset to default Field QA credentials" },
-                    element(RotateCcw, { className: "w-3.5 h-3.5 text-slate-500" }),
-                    element("span", { className: "hidden sm:inline" }, "Reset Default")),
                 element("button", { type: "button", onClick: logout, className: "px-3.5 py-2 text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg transition-colors flex items-center gap-2 shadow-sm whitespace-nowrap shrink-0" },
                     element(LogOut, { className: "w-4 h-4 text-rose-600" }),
                     element("span", null, "Sign Out Session"))) }),
@@ -391,40 +301,12 @@ export const ProfilePage = () => {
                                     element(Copy, { className: "w-3 h-3" }),
                                     element("span", null, "Copy"))))),
                             element("p", { className: "font-mono text-[11px] text-slate-900 pl-6 truncate select-all" }, user?.id || 'usr-field_engineer')))),
-                element("div", { className: "bg-white rounded-xl border border-slate-200/90 p-6 shadow-sm space-y-4" },
-                    element("div", { className: "flex items-center justify-between pb-3 border-b border-slate-200/90" },
-                        element("div", null,
-                            element("h3", { className: "text-sm font-bold text-slate-900 flex items-center gap-2" },
-                                element(Layers, { className: "w-4 h-4 text-[#2563EB]" }),
-                                element("span", null, "Switch Operator Persona")),
-                            element("p", { className: "text-[11px] text-[#718096] mt-0.5" }, "Test live role-based access control, menu permissions, and operational mandates."))),
-                    element("div", { className: "space-y-2.5" }, AVAILABLE_PERSONAS.map((persona) => {
-                        const isSelected = user?.role === persona.role && user?.fullName === persona.name;
-                        const PIcon = persona.icon;
-                        return (element("div", { key: persona.role, onClick: () => !isSwitchingPersona && handleSelectPersona(persona), className: `p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${isSwitchingPersona ? 'opacity-70 pointer-events-none' : ''} ${isSelected
-                                ? 'bg-blue-50/70 border-[#2563EB] shadow-xs ring-1 ring-blue-500/20'
-                                : 'bg-white hover:bg-slate-50 border-slate-200/90'}` },
-                            element("div", { className: "flex items-center gap-3 min-w-0" },
-                                element("div", { className: `w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${isSelected
-                                        ? 'bg-[#10243A] text-blue-400 border-[#2563EB]'
-                                        : 'bg-slate-100 text-slate-700 border-slate-200'}` },
-                                    element(PIcon, { className: "w-4 h-4" })),
-                                element("div", { className: "min-w-0" },
-                                    element("div", { className: "flex items-center gap-2" },
-                                        element("p", { className: "text-xs font-bold text-slate-900 truncate" }, persona.name),
-                                        isSelected && (element("span", { className: "px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#2563EB] text-white" }, "CURRENT"))),
-                                    element("p", { className: "text-[10px] text-slate-500 truncate" }, persona.title))),
-                            element("div", { className: "flex items-center gap-2 shrink-0" },
-                                element("span", { className: "text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200" },
-                                    persona.permCount,
-                                    " Perms"),
-                                isSelected ? (element(CheckCircle2, { className: "w-4 h-4 text-[#2563EB]" })) : (element("span", { className: "text-xs text-slate-400 group-hover:text-slate-600" }, "\u2192")))));
-                    }))),
+                element(Delegations, {}),
                 element("div", { className: "p-4 rounded-xl bg-amber-50/80 border border-amber-200/90 text-amber-950 text-xs flex items-start gap-3 shadow-sm" },
                     element(Lock, { className: "w-4 h-4 shrink-0 text-amber-700 mt-0.5" }),
                     element("div", null,
                         element("p", { className: "font-bold text-amber-900" }, "Security Governance & Compliance Policy"),
-                        element("p", { className: "mt-1 text-amber-800 leading-relaxed text-[11px]" }, "Platform operational roles and authorization matrices are governed centrally in accordance with municipal infrastructure management standards. Any simulated role changes or credential modifications are cryptographically signed and recorded into the Centralized Enterprise Audit Trail.")))),
+                        element("p", { className: "mt-1 text-amber-800 leading-relaxed text-[11px]" }, "Platform operational roles and authorization matrices are governed centrally in accordance with municipal infrastructure management standards. Sign out to use another account.")))),
             element("div", { className: "lg:col-span-7 space-y-6" },
                 element("div", { className: "bg-white rounded-xl border border-slate-200/90 p-6 shadow-sm space-y-4" },
                     element("div", { className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/90" },

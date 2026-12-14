@@ -106,6 +106,7 @@ public class WorkZoneController(InfraDb context, AuditService audit) : Operation
     public async Task<Envelope> Update(string id, UpdateWorkZoneRequest r)
     {
         var z = await Find(id);
+        if(await db.Extents.AnyAsync(m=>m.ZoneId==id)) throw new ApiFailure("Use the versioned extent review.",422);
         await Manage(z.ProjectId);
         Apply(z, r);
         await Save("WORK_ZONE_UPDATED", "WORK_ZONE", id, "Updated work zone details for " + z.ZoneCode);
@@ -115,6 +116,7 @@ public class WorkZoneController(InfraDb context, AuditService audit) : Operation
     public async Task<Envelope> Status(string id, UpdateZoneStatusRequest r)
     {
         var z = await Find(id);
+        if(await db.Extents.AnyAsync(m=>m.ZoneId==id)) throw new ApiFailure("Use the versioned extent review.",422);
         await Manage(z.ProjectId);
         if (r.Status == "INACTIVE")
         {

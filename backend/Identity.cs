@@ -23,7 +23,9 @@ public sealed class IdentityService(InfraDb db, SymmetricSecurityKey key, IConfi
 {
     readonly long access = long.Parse(config["JWT_ACCESS_TOKEN_EXPIRATION_MS"] ?? "900000");
     readonly long refresh = long.Parse(config["JWT_REFRESH_TOKEN_EXPIRATION_MS"] ?? "604800000");
-    public static object Dto(UsersRow u) => new { u.Id, u.FullName, u.Email, u.PhoneNumber, u.Department, u.DutyStation, u.Role, u.Status, createdAt = u.CreatedAt?.UtcDateTime, lastLoginAt = u.LastLoginAt?.UtcDateTime };
+    public static int Revision(UsersRow u) =>
+        (int)(Convert.ToUInt32(Hash($"{u.Id}:{u.Role}:{u.Status}:{u.UpdatedAt?.UtcTicks}")[..8],16)%int.MaxValue)+1;
+    public static object Dto(UsersRow u) => new { revision=Revision(u),u.Id, u.FullName, u.Email, u.PhoneNumber, u.Department, u.DutyStation, u.Role, u.Status, createdAt = u.CreatedAt?.UtcDateTime, lastLoginAt = u.LastLoginAt?.UtcDateTime };
     public static string Hash(string raw) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(raw)));
     public void Audit(HttpRequest? req, string? id, string email, string action, string? meta = null, string result = "SUCCESS")
     {
@@ -57,17 +59,18 @@ public sealed class IdentityService(InfraDb db, SymmetricSecurityKey key, IConfi
         await db.SaveChangesAsync();
         return u;
     }
-    public static void Cookie(HttpResponse res, string value, int seconds) => res.Cookies.Append("refreshToken", value, new() { HttpOnly = true, Path = "/api/auth", SameSite = SameSiteMode.Lax, MaxAge = TimeSpan.FromSeconds(seconds) });
+    public static void Cookie(HttpResponse res, string value, int seconds) => res.Cookies.Append("refreshToken", value, new() { HttpOnly = true, Secure = res.HttpContext.Request.IsHttps, Path = "/api/auth", SameSite = SameSiteMode.Lax, MaxAge = TimeSpan.FromSeconds(seconds) });
     public static string? Read(HttpRequest req) => req.Cookies["refreshToken"] ?? req.Headers["X-Refresh-Token"].FirstOrDefault()?.Trim();
     public async Task<object> Issue(UsersRow u, HttpContext ctx, bool rotated)
     {
         var now = DateTime.UtcNow;
         var algorithm = key.KeySize >= 512 ? SecurityAlgorithms.HmacSha512 : key.KeySize >= 384 ? SecurityAlgorithms.HmacSha384 : SecurityAlgorithms.HmacSha256;
-        var jwt = new JwtSecurityToken("InfraPulse AI", null, [new("sub", u.Id), new("email", u.Email), new("role", u.Role), new("fullName", u.FullName), new("iat", new DateTimeOffset(now).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)], null, now.AddMilliseconds(access), new SigningCredentials(key, algorithm));
+        var session = Guid.NewGuid().ToString();
+        var jwt = new JwtSecurityToken("InfraPulse AI", null, [new("sid",session), new("sub", u.Id), new("email", u.Email), new("role", u.Role), new("fullName", u.FullName), new("iat", new DateTimeOffset(now).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)], null, now.AddMilliseconds(access), new SigningCredentials(key, algorithm));
         var raw = Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(32));
         db.RefreshTokens.Add(new()
         {
-            Id = Guid.NewGuid().ToString(),
+            Id = session,
             UserId = u.Id,
             TokenHash = Hash(raw),
             CreatedAt = now,
@@ -83,7 +86,7 @@ public sealed class IdentityService(InfraDb db, SymmetricSecurityKey key, IConfi
             tokenType = "Bearer",
             expiresIn = access / 1000,
             user = Dto(u),
-            permissions = Permissions.ByRole[u.Role]
+            permissions = await ScopePolicy.PermissionsFor(db,u)
         };
     }
 }
@@ -91,6 +94,24 @@ public sealed class IdentityService(InfraDb db, SymmetricSecurityKey key, IConfi
 [ApiController, Route("api/health")]
 public class HealthController(InfraDb db) : ControllerBase
 {
+    [HttpGet("setup")]
+    public async Task<IActionResult> Setup([FromServices] IWebHostEnvironment env)
+    {
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+        try
+        {
+            var ct = limit.Token;
+            if ((await db.Database.GetPendingMigrationsAsync(ct)).Any()) throw new InvalidOperationException();
+            await db.Users.AsNoTracking().AnyAsync(ct);
+            await db.RefreshTokens.AsNoTracking().AnyAsync(ct);
+            await db.AuthenticationAudit.AsNoTracking().AnyAsync(ct);
+            return Ok(new { code = "READY", qa = env.IsEnvironment("QA"), next = "Sign in", reference = HttpContext.TraceIdentifier });
+        }
+        catch
+        {
+            return StatusCode(503, new { code = "SETUP_REQUIRED", next = "Ask your operator to verify database setup.", reference = HttpContext.TraceIdentifier });
+        }
+    }
     [HttpGet]
     public async Task<IActionResult> Health()
     {
@@ -109,12 +130,8 @@ public class AuthController(InfraDb db, IdentityService accounts) : ControllerBa
     {
         string email = input.Email.Trim().ToLowerInvariant();
         var u = await db.Users.SingleOrDefaultAsync(x => x.Email == email);
-        if (u == null || !BCryptNet.Verify(input.Password, u.PasswordHash))
+        if (u == null || !BCryptNet.Verify(input.Password, u.PasswordHash) || u.Status != "ACTIVE")
             throw new ApiFailure("Invalid email or password");
-        if (u.Status == "LOCKED")
-            throw new ApiFailure("Account is locked. Please contact a platform administrator.");
-        if (u.Status != "ACTIVE")
-            throw new ApiFailure("Account is inactive. Please contact a platform administrator.");
         u.LastLoginAt = DateTimeOffset.UtcNow;
         return Envelope.Ok(await accounts.Issue(u, HttpContext, false), "Authentication successful");
     }
@@ -130,12 +147,7 @@ public class AuthController(InfraDb db, IdentityService accounts) : ControllerBa
         var u = (await db.Users.FindAsync(old.UserId))!;
         var now = DateTimeOffset.UtcNow;
         if (old.RevokedAt != null)
-        {
-            await db.RefreshTokens.Where(t => t.UserId == u.Id && t.RevokedAt == null).ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now));
-            await tx.CommitAsync();
-            IdentityService.Cookie(Response, "", 0);
-            throw new ApiFailure("Revoked refresh token presented. All active sessions invalidated for security.", 401);
-        }
+            throw new ApiFailure("Session has ended", 401);
         old.RevokedAt = now;
         if (old.ExpiresAt <= now || u.Status != "ACTIVE")
         {
@@ -151,6 +163,8 @@ public class AuthController(InfraDb db, IdentityService accounts) : ControllerBa
     [HttpPost("logout")]
     public async Task<Envelope> Logout()
     {
+        if (User.FindFirstValue("sid") is string sid)
+            await db.RefreshTokens.Where(t=>t.Id==sid && t.RevokedAt==null).ExecuteUpdateAsync(x=>x.SetProperty(t=>t.RevokedAt,DateTimeOffset.UtcNow));
         if (IdentityService.Read(Request) is string raw)
         {
             var hash = IdentityService.Hash(raw);
@@ -178,7 +192,7 @@ public class AuthController(InfraDb db, IdentityService accounts) : ControllerBa
             u.PhoneNumber, u.Department, u.DutyStation, u.CreatedAt, u.LastLoginAt,
             u.Role,
             u.Status,
-            permissions = Permissions.ByRole[u.Role]
+            permissions = await ScopePolicy.PermissionsFor(db,u)
         });
     }
     public record EditProfile([Required, MaxLength(255)] string FullName, [EmailAddress, Required, MaxLength(255)] string Email,
@@ -191,6 +205,7 @@ public class AuthController(InfraDb db, IdentityService accounts) : ControllerBa
         var email = input.Email.Trim().ToLowerInvariant();
         if (await db.Users.AnyAsync(x => x.Id != u.Id && x.Email == email))
             throw new ApiFailure("Email already in use", 409);
+        await using var tx=await db.Database.BeginTransactionAsync();
         u.FullName = input.FullName.Trim();
         if (u.Email != email) u.EmailVerified = false;
         u.Email = email;
@@ -201,6 +216,7 @@ public class AuthController(InfraDb db, IdentityService accounts) : ControllerBa
         await db.SaveChangesAsync();
         await audit.Record(u, new AuditEventsRow { EventType = "OPERATOR_PROFILE_UPDATED", EventCategory = "AUTHENTICATION",
             EntityType = "USER", EntityId = u.Id, Summary = "Operator profile updated" });
+        await tx.CommitAsync();
         return Envelope.Ok(IdentityService.Dto(u));
     }
 
@@ -227,10 +243,10 @@ public class UserController(InfraDb db, IdentityService accounts) : ControllerBa
             throw new ApiFailure(role ? "Role is required" : "Status is required");
         if (role ? !Permissions.ByRole.ContainsKey(value) : value is not ("ACTIVE" or "INACTIVE" or "LOCKED"))
             throw new ApiFailure("Malformed JSON request payload or unreadable input");
-        await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+        if (Actor==id) throw new ApiFailure("Independent administrator required",403);
         var u = await db.Users.FindAsync(id) ?? throw new ApiFailure("User not found: " + id);
-        if (role && id == Actor && value != "PLATFORM_ADMIN")
-            throw new ApiFailure("Administrators cannot demote their own account role.");
+        if(IdentityService.Revision(u)!=DecisionGuard.Revision(HttpContext))
+            throw new ApiFailure("Account changed. Refresh user details.",409);
         if (u.Role == "PLATFORM_ADMIN" && value != (role ? "PLATFORM_ADMIN" : "ACTIVE") && await db.Users.CountAsync(x => x.Role == "PLATFORM_ADMIN" && x.Status == "ACTIVE") <= 1)
             throw new ApiFailure(role ? "Cannot demote the sole active Platform Administrator." : "Cannot deactivate or lock the sole active Platform Administrator.");
         var old = role ? u.Role : u.Status;
@@ -241,7 +257,12 @@ public class UserController(InfraDb db, IdentityService accounts) : ControllerBa
         u.UpdatedAt = DateTimeOffset.UtcNow;
         accounts.Audit(null, Actor, u.Email, role ? "USER_ROLE_CHANGED" : "USER_STATUS_CHANGED", $"{(role ? "Role" : "Status")} changed from {old} to {value}");
         await db.SaveChangesAsync();
-        await tx.CommitAsync();
+        await db.Entry(u).ReloadAsync();
+        if(old!=value)
+        {
+            await db.RefreshTokens.Where(t=>t.UserId==id && t.RevokedAt==null).ExecuteUpdateAsync(x=>x.SetProperty(t=>t.RevokedAt,DateTimeOffset.UtcNow));
+            await Reconciliation.Sweep(db,id,Actor);
+        }
         return Envelope.Ok(IdentityService.Dto(u), role ? "User role updated successfully" : "User status updated successfully");
     }
 }

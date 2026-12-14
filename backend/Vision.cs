@@ -161,16 +161,18 @@ public class AiProcessingController(InfraDb db, IHttpClientFactory http, AuditSe
         catch (Exception ex)
         {
             await tx.RollbackAsync();
+            await tx.DisposeAsync();
+            db.ChangeTracker.Clear();
             await audit.Record(actor, new()
             {
                 EventCategory = "EVIDENCE_AI",
                 EventType = "AI_INFERENCE_FAILED",
                 EntityType = "AiInference",
                 EntityId = i.Id,
-                Summary = "AI computer vision analysis failed: " + ex.Message,
-                Reason = ex.Message
+                Outcome="FAILED", Summary = "AI computer vision analysis failed",
+                Reason = ex.GetType().Name
             });
-            throw new ApiFailure("AI inference execution failed: " + ex.Message, 500);
+            throw new ApiFailure("AI inference execution failed. Retry later.", 500);
         }
     }
 }

@@ -1,0 +1,10 @@
+# Sprint 03 prerequisites
+
+14 December 2026. InfraPulse-Migrated, main at 0a2aa5ad1c99700b2518d09642a794d82ac05fcf. Working tree includes 48 modified tracked paths and 129 untracked entries. No repository AGENTS.md found. S01 and S02 directories contain four and five reports respectively.
+
+Reopened S01 SETUP, ACCESS_MATRIX, VERIFICATION and IMPLEMENTATION_REPORT, S02 IMPLEMENTATION_REPORT, ACCESS_AND_AUDIT, VERIFICATION, MOBILE_MATRIX and HANDOFF. All matched both ZIPs byte for byte with clean CRC checks. Earlier evidence records login and reviewer handoff, SQL scope, representation, expiry, audit rollback and responsive controls. The QA factor, synthetic records and absence of BR-06 are important boundaries. Independent operator and production acceptance remain open.
+
+Located the BRD and SRS v1.0 PDFs under Downloads and docs/analysis/srs-v1.0/SRS_REQUIREMENTS_TRACEABILITY.json. Reviewed M03, M04 and M07 in the nine repository analysis documents. The earlier baseline has no tender register. Portfolio, Requests, Finance, Milestones, Zones, Evidence and Assignments use project records, legacy milestone states, centre/radius checks and direct status commands. No package-specific verified billing link exists. ScopedDelegations, LegalParties and TransactionalAssurance supply the required underlying identity, party and audit models.
+
+## Fresh prerequisite results — PASS
+Isolated pre-change copy without local.js. The first PowerShell wrapper stopped at a deprecation warning. Re-ran using process exit codes. npm.cmd ci --prefer-offline --no-fund --no-audit installed 503 packages. Production build, offline login retry, .NET build (0 warnings / errors) and scripts/Verify.ps1 -Browser -Transitions -Handoff -SprintTwo exited 0. The run verified 279 protected route probes, separate A/B scoped SQL reads and writes, 5 roles, four widths, membership and eligibility, revocation during handoff, real expiry and rotation, audit rollback and concurrent event uniqueness. No missing BR-02 dependency observed. Existing sign-off unchanged.

@@ -326,6 +326,11 @@ public class EvidenceController(InfraDb context, AuditService auditLogger) : Ope
                 e.Longitude = longitude;
             }
             EvidenceImages.Coordinates(e, z);
+            if(e.Latitude!=null && e.Longitude!=null && await db.Extents.AnyAsync(m=>m.ZoneId==z.Id && m.Status=="APPROVED")){
+                var point=new Point((double)e.Longitude,(double)e.Latitude){SRID=4326};
+                e.GeofenceStatus=e.GpsAccuracyMeters>50?"ACCURACY_TOO_LOW":
+                    await db.Extents.AnyAsync(m=>m.ZoneId==z.Id&&m.Status=="APPROVED"&&m.Shape.Intersects(point))?"VERIFIED":"OUT_OF_BOUNDS";
+            }
             await EvidenceImages.Detect(db, e);
             var seq = (await db.Database.SqlQueryRaw<long>("SELECT NEXT VALUE FOR work_evidence_seq AS [Value]").ToListAsync()).Single();
             e.EvidenceCode = $"EVD-{seq:D4}";
@@ -345,6 +350,12 @@ public class EvidenceController(InfraDb context, AuditService auditLogger) : Ope
                 e.PreviewContent = preview;
             }
             db.WorkEvidence.Add(e);
+            var reviewer=await ScopePolicy.Live(db,now).Where(g=>g.Action=="REVIEW" && g.UserId!=actor.Id &&
+                g.ProjectId==a.ProjectId && db.Parties.Any(p=>p.Id==g.PartyId && p.VendorId==null) &&
+                db.Users.Any(u=>u.Id==g.UserId && u.Role=="FIELD_ENGINEER"))
+                .OrderBy(g=>g.ValidFrom).ThenBy(g=>g.Id).FirstOrDefaultAsync();
+            if(reviewer!=null)
+                db.Tasks.Add(new(){EvidenceId=e.Id,GrantId=reviewer.Id,GrantRevision=reviewer.Revision});
             await db.SaveChangesAsync();
             await Log(e, "EVIDENCE_UPLOADED", $"Evidence {e.EvidenceCode} uploaded for assignment {a.AssignmentCode} by {actor.FullName}");
             await Log(e, "GPS_VERIFICATION_" + e.GeofenceStatus, $"GPS Geofence status: {e.GeofenceStatus} (distance: {e.DistanceFromZoneCenterMeters?.ToString() ?? "null"} m, accuracy: null m)");
@@ -423,6 +434,18 @@ public class EvidenceController(InfraDb context, AuditService auditLogger) : Ope
         if (Role == "VENDOR")
             throw Denied();
         var e = await Find(evidenceId, false);
+        var grant=DecisionGuard.Grant(HttpContext);
+        if(e.UploadedBy==Actor) throw Denied();
+        var task=await db.Tasks.SingleOrDefaultAsync(t=>t.EvidenceId==e.Id);
+        if(task==null) throw new ApiFailure("An assigned independent reviewer is required",403);
+        if(task.GrantId!=grant.Id || task.GrantRevision!=grant.Revision) throw new ApiFailure(ScopePolicy.Lost,403);
+        if(task.SignedAt!=null || task.Status!="PENDING" || task.Revision!=DecisionGuard.Revision(HttpContext))
+            throw new ApiFailure("Stale decision",409);
+        if(r.ReviewStatus is not ("APPROVED" or "REJECTED")) throw new ApiFailure("Final decision required",422);
+        task.SignedBy=Actor;
+        task.SignedAt=DateTimeOffset.UtcNow;
+        task.Status=r.ReviewStatus;
+        task.Revision++;
         e.ReviewStatus = r.ReviewStatus;
         e.ReviewNotes = r.ReviewNotes;
         e.ReviewedBy = Actor;
@@ -440,6 +463,9 @@ public class EvidenceController(InfraDb context, AuditService auditLogger) : Ope
             throw Denied();
         if (Role != "PLATFORM_ADMIN" && e.ReviewStatus == "APPROVED")
             throw new ApiFailure("Approved photographic evidence cannot be deleted without administrative override.");
+        if(await db.Holds.AnyAsync(h=>h.ProjectId==e.ProjectId && (h.EvidenceId==null || h.EvidenceId==e.Id)
+            && h.EffectiveAt<=DateTimeOffset.UtcNow && h.ReleasedAt==null))
+            throw new ApiFailure("Preservation hold active. Contact the records officer.",409);
         e.IsDeleted = true;
         e.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync();

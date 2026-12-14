@@ -103,6 +103,21 @@ export class IntelligenceSuitePageComponent extends PageView { constructor(){sup
 import {WorkerTrustDashboardPage} from "./pages/workertrust/WorkerTrustDashboardPage";
 @Component({template:"",host:{style:"display:contents"}})
 export class WorkerTrustDashboardPageComponent extends PageView { constructor(){super(WorkerTrustDashboardPage)} }
+import {Parties} from './pages/Parties';
+@Component({template:"",host:{style:"display:contents"}})
+export class PartiesComponent extends PageView { constructor(){super(Parties)} }
+import {Assurance} from './pages/Assurance';
+@Component({template:"",host:{style:"display:contents"}})
+export class AssuranceComponent extends PageView { constructor(){super(Assurance)} }
+import {FundingPage,NoticePage,MapPage,Discovery} from './pages/Registers';
+@Component({template:"",host:{style:"display:contents"}})
+export class FundingPageComponent extends PageView { constructor(){super(FundingPage)} }
+@Component({template:"",host:{style:"display:contents"}})
+export class NoticePageComponent extends PageView { constructor(){super(NoticePage)} }
+@Component({template:"",host:{style:"display:contents"}})
+export class MapPageComponent extends PageView { constructor(){super(MapPage)} }
+@Component({template:"",host:{style:"display:contents"}})
+export class DiscoveryComponent extends PageView { constructor(){super(Discovery)} }
 export const routes:Routes=[{path:"",pathMatch:"full",redirectTo:"overview"},
 {path:"login",component:LoginPageComponent,data:{permission:""}},
 {path:"unauthorized",component:UnauthorizedPageComponent,data:{permission:""}},
@@ -126,7 +141,7 @@ export const routes:Routes=[{path:"",pathMatch:"full",redirectTo:"overview"},
 {path:"human-review/:reviewId",component:InspectionWorkspacePageComponent,data:{permission:"REVIEW_EVIDENCE"}},
 {path:"corrective-actions",component:CorrectiveActionsPageComponent,data:{permission:"REVIEW_EVIDENCE"}},
 {path:"my-corrective-actions",component:VendorCorrectiveActionsPageComponent,data:{permission:"VIEW_ASSIGNED_WORK"}},
-{path:"evidence",component:EvidencePageComponent,data:{permission:"SUBMIT_EVIDENCE"}},
+{path:"evidence",component:EvidencePageComponent,data:{permission:"EVIDENCE_ACCESS"}},
 {path:"milestones",component:MilestonesPageComponent,data:{permission:"VIEW_MILESTONES"}},
 {path:"analytics",component:AnalyticsPageComponent,data:{permission:"VIEW_ANALYTICS"}},
 {path:"analytics/vendors",component:VendorAnalyticsDirectoryPageComponent,data:{permission:"VIEW_ANALYTICS"}},
@@ -137,6 +152,12 @@ export const routes:Routes=[{path:"",pathMatch:"full",redirectTo:"overview"},
 {path:"audit-logs",component:AuditTrailPageComponent,data:{permission:"VIEW_AUDIT_TRAIL"}},
 {path:"reports",component:ReportsPageComponent,data:{permission:"EXPORT_REPORTS"}},
 {path:"users",component:UserManagementPageComponent,data:{permission:"MANAGE_USERS"}},
+{path:"operations/parties",component:PartiesComponent,data:{permission:""}},
+{path:"operations/assurance",component:AssuranceComponent,data:{permission:"VIEW_AUDIT_TRAIL"}},
 {path:"profile",component:ProfilePageComponent,data:{permission:""}},
+{path:"operations/packages",component:FundingPageComponent,data:{permission:""}},
+{path:"operations/notices",component:NoticePageComponent,data:{permission:""}},
+{path:"operations/extents",component:MapPageComponent,data:{permission:""}},
+{path:"tenders",component:DiscoveryComponent,data:{permission:""}},
 {path:"**",component:NotFoundPageComponent,data:{permission:""}},
 ];

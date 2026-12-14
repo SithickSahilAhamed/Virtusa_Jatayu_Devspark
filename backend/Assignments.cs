@@ -7,6 +7,7 @@ public record ReleaseRequest([Required(ErrorMessage = "Release decision is manda
 [Route("api/v1/work-assignments")]
 public class WorkAssignmentController(InfraDb context, AuditService logger, SchedulingService schedule) : Operations(context, logger)
 {
+    static void RequireOrder() => throw new ApiFailure("Issuance closed. Confirm a signed award and obtain a validated order and spatial release first.",422,new{order="BR-06 order required"});
     static readonly Dictionary<string, string[]> Transitions = new()
     {
         ["DRAFT"] = ["ASSIGNED", "CANCELLED"],
@@ -144,7 +145,8 @@ public class WorkAssignmentController(InfraDb context, AuditService logger, Sche
     [HttpPost, Authorize(Policy = "AssignmentCreate")]
     public async Task<IActionResult> Create(CreateWorkAssignmentRequest r)
     {
-        await using var tx = await db.Database.BeginTransactionAsync();
+        await using var tx = db.Database.CurrentTransaction == null ? await db.Database.BeginTransactionAsync() : null;
+        await Reconciliation.Lock(db);
         await Manage(r.ProjectId);
         var z = await db.WorkZones.FromSqlInterpolated($"SELECT * FROM work_zones WITH (UPDLOCK,HOLDLOCK) WHERE id={r.WorkZoneId}").SingleOrDefaultAsync() ?? throw new ApiFailure("Work zone not found with ID: " + r.WorkZoneId, 404, new
         {
@@ -174,6 +176,8 @@ public class WorkAssignmentController(InfraDb context, AuditService logger, Sche
             {
                 vendorId = "The selected vendor is not associated with this project."
             });
+        await PartyEligibility.Allocation(db,r.ProjectId,v.Id,z.Pincode!,r.WorkType);
+        RequireOrder();
         var name = SchedulingService.Name(r.WorkType);
         if (!await db.VendorServiceCategories.AnyAsync(c => c.VendorId == v.Id && c.ServiceCategory == r.WorkType))
             throw new ApiFailure($"Vendor '{v.CompanyName}' is not qualified for work category: {name}", 400, new
@@ -226,7 +230,7 @@ public class WorkAssignmentController(InfraDb context, AuditService logger, Sche
             Summary = $"Allocated {name} ({assignmentCode}) to {v.CompanyName} in zone {z.ZoneCode}",
             Reason = "Passed all dependency and conflict validations"
         });
-        await tx.CommitAsync();
+        if(tx!=null) await tx.CommitAsync();
         return StatusCode(201, Envelope.Ok(await Dto(a.Id), "Work assignment created successfully"));
     }
     [HttpPut("{id}"), Authorize(Policy = "WORK_ASSIGNMENT_UPDATE")]
@@ -256,6 +260,11 @@ public class WorkAssignmentController(InfraDb context, AuditService logger, Sche
         var a = await Find(id);
         var old = a.Status;
         var next = r.Status;
+        if(old!=next && next is "ASSIGNED" or "IN_PROGRESS"){
+            if(await db.Impacts.AnyAsync(i=>i.AssignmentId==id && i.Action=="HOLD"))
+                throw new ApiFailure("Revised boundary. Revalidate the planned work before starting.",422,new{map="On hold"});
+            RequireOrder();
+        }
         var today = DateOnly.FromDateTime(DateTime.Now);
         if (old != next && !Transitions[old].Contains(next))
             throw new ApiFailure($"Invalid status transition from {old} to {next}. Allowed transitions: [{string.Join(", ", Transitions[old])}]", 400, new
@@ -317,6 +326,11 @@ public class WorkAssignmentController(InfraDb context, AuditService logger, Sche
                 a.ActualStartDate ??= today;
             if (next == "COMPLETED")
                 a.ActualEndDate = today;
+        }
+        if(next=="ASSIGNED"){
+            await Reconciliation.Lock(db);
+            var pin=await db.WorkZones.Where(z=>z.Id==a.WorkZoneId).Select(z=>z.Pincode).SingleAsync();
+            await PartyEligibility.Allocation(db,a.ProjectId!,a.VendorId!,pin!,a.WorkType);
         }
         a.Status = next;
         a.UpdatedAt = DateTimeOffset.UtcNow;

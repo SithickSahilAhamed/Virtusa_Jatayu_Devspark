@@ -157,7 +157,7 @@ public class VendorPaymentRequestController(InfraDb context, AuditService record
     [HttpPost("milestone/{milestoneId}"), Authorize("SUBMIT_PAYMENT_REQUEST")]
     public async Task<IActionResult> Submit(string milestoneId, CreatePaymentRequestDto x)
     {
-        await using var tx = await db.Database.BeginTransactionAsync();
+        await using var tx = db.Database.CurrentTransaction == null ? await db.Database.BeginTransactionAsync() : null;
         var m = await Milestone(milestoneId);
         var v = Role == "VENDOR" ? await db.Vendors.FirstOrDefaultAsync(v => v.UserId == Actor) ?? throw new ApiFailure("Authenticated user is not linked to any registered vendor record", 403) : await Vendor(m.VendorId);
         if (v.Id != m.VendorId)
@@ -174,7 +174,7 @@ public class VendorPaymentRequestController(InfraDb context, AuditService record
             m.UpdatedAt = now;
         }
         await Save("PAYMENT_REQUEST_SUBMITTED", "PAYMENT_REQUEST", r.Id, $"Vendor submitted payment request {r.PaymentRequestCode} for invoice {r.InvoiceNumber}", $"Requested amount: {r.Currency} {r.RequestedAmount}");
-        await tx.CommitAsync();
+        if(tx!=null) await tx.CommitAsync();
         return StatusCode(201, Envelope.Ok(await RequestDto(r), "Payment request submitted successfully"));
     }
     [HttpGet("{requestId}"), Authorize(Roles = "VENDOR,FINANCE_OFFICER,PROJECT_MANAGER,PLATFORM_ADMIN")]

@@ -1,0 +1,13 @@
+{
+  "/api/**": {
+    "target": "http://127.0.0.1:8181",
+    "changeOrigin": true
+  },
+  "/ai-api/**": {
+    "target": "http://127.0.0.1:8114",
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/ai-api": ""
+    }
+  }
+}

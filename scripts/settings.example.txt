@@ -1,0 +1,9 @@
+# Environment variable names. Replace the placeholders in the operator secret store.
+DOTNET_ENVIRONMENT=<Development or Production>
+ConnectionStrings__InfraPulse=<SQL Server connection from secret store>
+INFRAPULSE_JWT_SECRET=<random signing key>
+SERVER_PORT=<loopback port>
+AI_SERVICE_URL=<loopback or HTTPS origin>
+CORS_ALLOWED_ORIGINS=<comma separated approved browser origins>
+JWT_ACCESS_TOKEN_EXPIRATION_MS=<positive lifetime in milliseconds>
+JWT_REFRESH_TOKEN_EXPIRATION_MS=<longer lifetime in milliseconds>

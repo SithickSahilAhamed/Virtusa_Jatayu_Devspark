@@ -189,13 +189,18 @@ public class HumanReviewController(InfraDb context, AuditService recorder) : Rev
         await db.SaveChangesAsync();
         return Envelope.Ok(await Detail(review), "Assessment review detail retrieved");
     }
-    [HttpPost("human-reviews/{reviewId}/assign"), HttpPatch("human-reviews/{reviewId}/assign"), Authorize("APPROVE_QUALITY_REVIEW")]
+    [HttpPost("human-reviews/{reviewId}/assign"), HttpPatch("human-reviews/{reviewId}/assign"), Authorize("ManageDelegations")]
     public async Task<Envelope> Assign(string reviewId, string? reviewerId, [FromBody] Dictionary<string, string>? body)
     {
         var r = await Review(reviewId);
         if (string.IsNullOrWhiteSpace(reviewerId))
             reviewerId = body?.GetValueOrDefault("reviewerId");
         var u = await db.Users.FindAsync(reviewerId) ?? throw new ApiFailure("Reviewer user not found: " + reviewerId, 404);
+        var assignment=await db.WorkAssignments.SingleAsync(a=>a.Id==r.AssignmentId);
+        if(r.CompletedAt!=null || !await ScopePolicy.Live(db,DateTimeOffset.UtcNow).AnyAsync(g=>g.UserId==u.Id &&
+            g.PartyId==db.PartyKey && g.ProjectId==assignment.ProjectId && g.Action=="REVIEW") ||
+            await db.WorkEvidence.AnyAsync(e=>e.AssignmentId==r.AssignmentId && e.UploadedBy==u.Id))
+            throw new ApiFailure("Eligible independent reviewer required",422);
         r.ReviewerId = u.Id;
         r.AssignedAt = r.UpdatedAt = DateTimeOffset.UtcNow;
         if (r.ReviewStatus == "PENDING")
@@ -234,6 +239,8 @@ public class HumanReviewController(InfraDb context, AuditService recorder) : Rev
         var r = await Review(reviewId);
         var q = await FindAssessment(r.AssessmentId);
         var a = (await db.WorkAssignments.FindAsync(r.AssignmentId))!;
+        if (r.ReviewerId!=Actor || await db.WorkEvidence.AnyAsync(e=>e.AssignmentId==a.Id && e.UploadedBy==Actor))
+            throw new ApiFailure("Independent assigned reviewer required",403);
         if (x.DecisionType == "APPROVED")
             await ValidateApproval(q.Id);
         var now = DateTimeOffset.UtcNow;

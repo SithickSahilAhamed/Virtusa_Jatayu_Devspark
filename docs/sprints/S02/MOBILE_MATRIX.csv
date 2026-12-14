@@ -1,0 +1,233 @@
+phase,route,role,scenario,viewport,document,excess,cause,action,result,evidence
+before,/login,guest,heading Email,390,390,0,Fits,Switch to dark theme,PASS,before/0-390.jpg
+before,/unauthorized,officer,heading Insufficient Role,390,390,0,Fits,Return to Assigned Workspace,PASS,before/1-390.jpg
+before,/overview,officer,heading Infrastructure Operations Overview,390,390,0,Fits,All Authorized Projects,PASS,before/2-390.jpg
+before,/projects,officer,heading Infrastructure Projects,390,390,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-xl transition-all whitespa 410,Register Project,PASS,before/3-390.jpg
+before,/projects/s01-shared,officer,heading QA corridor shared,390,390,0,Fits,Back to Projects Registry,PASS,before/4-390.jpg
+before,/projects/s01-shared/activity,officer,heading Project Activity,390,390,0,Fits,Back to Project Detail,PASS,before/5-390.jpg
+before,/work-zones,officer,heading Geographical Work Zones,390,390,0,Fits,Register Work Zone,PASS,before/6-390.jpg
+before,/work-allocation,officer,heading PIN-Code-Based,390,390,0,Fits,"QA corridor shared (QA-shared) — QA, QA [ACTIVE]",PASS,before/7-390.jpg
+before,/work-allocation/s01-work-A,officer,heading QA work A,390,390,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap trans 448,Back to Work Allocation Ledger,PASS,before/8-390.jpg
+before,/work-assignments/s01-work-A,officer,heading QA work A,390,390,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap trans 448,Back to Work Allocation Ledger,PASS,before/9-390.jpg
+before,/work-dependencies,officer,heading Infrastructure Work Dependency,390,390,0,Fits,All Project Scopes QA-shared — QA corridor shared,PASS,before/10-390.jpg
+before,/my-work,vendorA,heading Vendor Work Orders,390,390,0,Fits,Total Orders 0,PASS,before/11-390.jpg
+before,/vendors,officer,heading Contractor & Vendor,390,390,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-xl transition-all whitespa 418,All Contractors,PASS,before/12-390.jpg
+before,/vendors/s01-vendorA,officer,heading QA contractor A,390,390,0,Fits,Back to Certified Contractors,PASS,before/13-390.jpg
+before,/vendors/s01-vendorA/activity,officer,heading Contractor Operational Audit,390,390,0,Fits,Back to Vendor Detail,PASS,before/14-390.jpg
+before,/workertrust,officer,heading WorkerTrust,390,390,0,Fits,Register Worker,PASS,before/15-390.jpg
+before,/intelligence,officer,heading InfraPulse Intelligence,390,390,0,Fits,QA corridor shared,PASS,before/16-390.jpg
+before,/quality-inspection,alternate,heading AI Visual Quality,390,390,0,Fits,Sync Vault (0),PASS,before/17-390.jpg
+before,/human-review,alternate,heading Quality Inspection & Human,390,390,0,Fits,Refresh,PASS,before/18-390.jpg
+before,/human-review/s02-review,alternate,heading QA-S02,390,390,0,Fits,Inspection Queue,PASS,before/19-390.jpg
+before,/corrective-actions,alternate,heading Corrective Action & Rework,390,390,0,Fits,Refresh,PASS,before/20-390.jpg
+before,/my-corrective-actions,vendorA,heading Vendor Remediation,390,390,0,Fits,Refresh Notices,PASS,before/21-390.jpg
+before,/evidence,vendorA,heading Photographic Evidence,390,390,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-lg transition-all whitespa 472,Mobile Field Capture,PASS,before/22-390.jpg
+before,/milestones,officer,heading Milestone & Payment,390,390,0,Fits,All Approvals Eligible (Ready) Locked Approved Rejected,PASS,before/23-390.jpg
+before,/analytics,officer,heading Operational Analytics,390,390,0,Fits,Scoring Weights (v1),PASS,before/24-390.jpg
+before,/analytics/vendors,officer,heading Contractor Performance,390,390,0,Fits,All Tiers Platinum Gold Silver Bronze Probation,PASS,before/25-390.jpg
+before,/analytics/vendors/s01-vendorA,officer,heading QA contractor A,390,390,0,Fits,Back to Contractor Directory,PASS,before/26-390.jpg
+before,/analytics/vendor-comparison,officer,heading Multi-Contractor,390,390,0,Fits,Back to Contractor Directory,PASS,before/27-390.jpg
+before,/analytics/projects,officer,heading Project Performance,390,390,0,Fits,Export Projects CSV,PASS,before/28-390.jpg
+before,/audit-trail,officer,heading Centralized Enterprise,390,390,0,Fits,Verify Cryptographic Integrity,PASS,before/29-390.jpg
+before,/audit-logs,officer,heading Centralized Enterprise,390,390,0,Fits,Verify Cryptographic Integrity,PASS,before/30-390.jpg
+before,/reports,officer,heading Enterprise Data,390,390,0,Fits,Refresh Jobs,PASS,before/31-390.jpg
+before,/users,admin,heading Platform User,390,390,0,Fits,Refresh,PASS,before/32-390.jpg
+before,/profile,officer,heading Operator Profile,390,390,0,Fits,Edit Profile Details,PASS,before/35-390.jpg
+before,/missing-qa-route,officer,heading Route Not Found,390,390,0,Fits,Return to Command Center,PASS,before/36-390.jpg
+after,/login,guest,heading Email,320,320,0,Fits,email,PASS,after/0-320.jpg
+after,/login,guest,heading Email,360,360,0,Fits,email,PASS,after/0-360.jpg
+after,/login,guest,heading Email,390,390,0,Fits,email,PASS,after/0-390.jpg
+after,/login,guest,heading Email,768,768,0,Fits,email,PASS,after/0-768.jpg
+after,/login,guest,heading Email,1366,1366,0,Fits,email,PASS,after/0-1366.jpg
+after,/unauthorized,officer,heading Insufficient Role,320,320,0,Fits,Return to Assigned Workspace,PASS,after/1-320.jpg
+after,/unauthorized,officer,heading Insufficient Role,360,360,0,Fits,Return to Assigned Workspace,PASS,after/1-360.jpg
+after,/unauthorized,officer,heading Insufficient Role,390,390,0,Fits,Return to Assigned Workspace,PASS,after/1-390.jpg
+after,/unauthorized,officer,heading Insufficient Role,768,768,0,Fits,Return to Assigned Workspace,PASS,after/1-768.jpg
+after,/unauthorized,officer,heading Insufficient Role,1366,1366,0,Fits,Return to Assigned Workspace,PASS,after/1-1366.jpg
+after,/overview,officer,heading Infrastructure Operations Overview,320,320,0,Fits,All Authorized Projects,PASS,after/2-320.jpg
+after,/overview,officer,heading Infrastructure Operations Overview,360,360,0,Fits,All Authorized Projects,PASS,after/2-360.jpg
+after,/overview,officer,heading Infrastructure Operations Overview,390,390,0,Fits,All Authorized Projects,PASS,after/2-390.jpg
+after,/overview,officer,heading Infrastructure Operations Overview,768,768,0,Fits,All Authorized Projects,PASS,after/2-768.jpg
+after,/overview,officer,heading Infrastructure Operations Overview,1366,1366,0,Fits,All Authorized Projects QA-shared - QA corridor shared,PASS,after/2-1366.jpg
+after,/projects,officer,heading Infrastructure Projects,320,320,0,Fits,Register Project,PASS,after/3-320.jpg
+after,/projects,officer,heading Infrastructure Projects,360,360,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-xl transition-all whitespa 410,Register Project,PASS,after/3-360.jpg
+after,/projects,officer,heading Infrastructure Projects,390,390,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-xl transition-all whitespa 410,Register Project,PASS,after/3-390.jpg
+after,/projects,officer,heading Infrastructure Projects,768,768,0,Fits,Register Project,PASS,after/3-768.jpg
+after,/projects,officer,heading Infrastructure Projects,1366,1366,0,Fits,Register Project,PASS,after/3-1366.jpg
+after,/projects/s01-shared,officer,heading QA corridor shared,320,320,0,Fits,Back to Projects Registry,PASS,after/4-320.jpg
+after,/projects/s01-shared,officer,heading QA corridor shared,360,360,0,Fits,Back to Projects Registry,PASS,after/4-360.jpg
+after,/projects/s01-shared,officer,heading QA corridor shared,390,390,0,Fits,Back to Projects Registry,PASS,after/4-390.jpg
+after,/projects/s01-shared,officer,heading QA corridor shared,768,768,0,Fits,Back to Projects Registry,PASS,after/4-768.jpg
+after,/projects/s01-shared,officer,heading QA corridor shared,1366,1366,0,Fits,Back to Projects Registry,PASS,after/4-1366.jpg
+after,/projects/s01-shared/activity,officer,heading Project Activity,320,320,0,Fits,Back to Project Detail,PASS,after/5-320.jpg
+after,/projects/s01-shared/activity,officer,heading Project Activity,360,360,0,Fits,Back to Project Detail,PASS,after/5-360.jpg
+after,/projects/s01-shared/activity,officer,heading Project Activity,390,390,0,Fits,Back to Project Detail,PASS,after/5-390.jpg
+after,/projects/s01-shared/activity,officer,heading Project Activity,768,768,0,Fits,Back to Project Detail,PASS,after/5-768.jpg
+after,/projects/s01-shared/activity,officer,heading Project Activity,1366,1366,0,Fits,Back to Project Detail,PASS,after/5-1366.jpg
+after,/work-zones,officer,heading Geographical Work Zones,320,320,0,Fits,Register Work Zone,PASS,after/6-320.jpg
+after,/work-zones,officer,heading Geographical Work Zones,360,360,0,Fits,Register Work Zone,PASS,after/6-360.jpg
+after,/work-zones,officer,heading Geographical Work Zones,390,390,0,Fits,Register Work Zone,PASS,after/6-390.jpg
+after,/work-zones,officer,heading Geographical Work Zones,768,768,0,Fits,Register Work Zone,PASS,after/6-768.jpg
+after,/work-zones,officer,heading Geographical Work Zones,1366,1366,0,Fits,Register Work Zone,PASS,after/6-1366.jpg
+after,/work-allocation,officer,heading PIN-Code-Based,320,320,0,Fits,"QA corridor shared (QA-shared) — QA, QA [ACTIVE]",PASS,after/7-320.jpg
+after,/work-allocation,officer,heading PIN-Code-Based,360,360,0,Fits,"QA corridor shared (QA-shared) — QA, QA [ACTIVE]",PASS,after/7-360.jpg
+after,/work-allocation,officer,heading PIN-Code-Based,390,390,0,Fits,"QA corridor shared (QA-shared) — QA, QA [ACTIVE]",PASS,after/7-390.jpg
+after,/work-allocation,officer,heading PIN-Code-Based,768,768,0,Fits,"QA corridor shared (QA-shared) — QA, QA [ACTIVE]",PASS,after/7-768.jpg
+after,/work-allocation,officer,heading PIN-Code-Based,1366,1366,0,Fits,"QA corridor shared (QA-shared) — QA, QA [ACTIVE]",PASS,after/7-1366.jpg
+after,/work-allocation/s01-work-A,officer,heading QA work A,320,320,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap trans 356,Back to Work Allocation Ledger,PASS,after/8-320.jpg
+after,/work-allocation/s01-work-A,officer,heading QA work A,360,360,0,Fits,Back to Work Allocation Ledger,PASS,after/8-360.jpg
+after,/work-allocation/s01-work-A,officer,heading QA work A,390,390,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap trans 448,Back to Work Allocation Ledger,PASS,after/8-390.jpg
+after,/work-allocation/s01-work-A,officer,heading QA work A,768,768,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap trans 842,Back to Work Allocation Ledger,PASS,after/8-768.jpg
+after,/work-allocation/s01-work-A,officer,heading QA work A,1366,1366,0,Fits,Back to Work Allocation Ledger,PASS,after/8-1366.jpg
+after,/work-assignments/s01-work-A,officer,heading QA work A,320,320,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap trans 356,Back to Work Allocation Ledger,PASS,after/9-320.jpg
+after,/work-assignments/s01-work-A,officer,heading QA work A,360,360,0,Fits,Back to Work Allocation Ledger,PASS,after/9-360.jpg
+after,/work-assignments/s01-work-A,officer,heading QA work A,390,390,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap trans 448,Back to Work Allocation Ledger,PASS,after/9-390.jpg
+after,/work-assignments/s01-work-A,officer,heading QA work A,768,768,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap trans 842,Back to Work Allocation Ledger,PASS,after/9-768.jpg
+after,/work-assignments/s01-work-A,officer,heading QA work A,1366,1366,0,Fits,Back to Work Allocation Ledger,PASS,after/9-1366.jpg
+after,/work-dependencies,officer,heading Infrastructure Work Dependency,320,320,0,Fits,All Project Scopes QA-shared — QA corridor shared,PASS,after/10-320.jpg
+after,/work-dependencies,officer,heading Infrastructure Work Dependency,360,360,0,Fits,All Project Scopes QA-shared — QA corridor shared,PASS,after/10-360.jpg
+after,/work-dependencies,officer,heading Infrastructure Work Dependency,390,390,0,Fits,All Project Scopes QA-shared — QA corridor shared,PASS,after/10-390.jpg
+after,/work-dependencies,officer,heading Infrastructure Work Dependency,768,768,0,Fits,All Project Scopes QA-shared — QA corridor shared,PASS,after/10-768.jpg
+after,/work-dependencies,officer,heading Infrastructure Work Dependency,1366,1366,0,Fits,All Project Scopes QA-shared — QA corridor shared,PASS,after/10-1366.jpg
+after,/my-work,vendorA,heading Vendor Work Orders,320,320,0,Fits,Total Orders 1,PASS,after/11-320.jpg
+after,/my-work,vendorA,heading Vendor Work Orders,360,360,0,Fits,Total Orders 1,PASS,after/11-360.jpg
+after,/my-work,vendorA,heading Vendor Work Orders,390,390,0,Fits,Total Orders 1,PASS,after/11-390.jpg
+after,/my-work,vendorA,heading Vendor Work Orders,768,768,0,Fits,Total Orders 1,PASS,after/11-768.jpg
+after,/my-work,vendorA,heading Vendor Work Orders,1366,1366,0,Fits,Total Orders 1,PASS,after/11-1366.jpg
+after,/vendors,officer,heading Contractor & Vendor,320,320,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-xl transition-all whitespa 326,All Contractors,PASS,after/12-320.jpg
+after,/vendors,officer,heading Contractor & Vendor,360,360,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-xl transition-all whitespa 418,All Contractors,PASS,after/12-360.jpg
+after,/vendors,officer,heading Contractor & Vendor,390,390,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-xl transition-all whitespa 418,All Contractors,PASS,after/12-390.jpg
+after,/vendors,officer,heading Contractor & Vendor,768,768,0,Fits,All Contractors,PASS,after/12-768.jpg
+after,/vendors,officer,heading Contractor & Vendor,1366,1366,0,Fits,All Contractors,PASS,after/12-1366.jpg
+after,/vendors/s01-vendorA,officer,heading QA contractor A,320,320,0,Fits,Back to Certified Contractors,PASS,after/13-320.jpg
+after,/vendors/s01-vendorA,officer,heading QA contractor A,360,360,0,Fits,Back to Certified Contractors,PASS,after/13-360.jpg
+after,/vendors/s01-vendorA,officer,heading QA contractor A,390,390,0,Fits,Back to Certified Contractors,PASS,after/13-390.jpg
+after,/vendors/s01-vendorA,officer,heading QA contractor A,768,768,0,Fits,Back to Certified Contractors,PASS,after/13-768.jpg
+after,/vendors/s01-vendorA,officer,heading QA contractor A,1366,1366,0,Fits,Back to Certified Contractors,PASS,after/13-1366.jpg
+after,/vendors/s01-vendorA/activity,officer,heading Contractor Operational Audit,320,320,0,Fits,Back to Vendor Detail,PASS,after/14-320.jpg
+after,/vendors/s01-vendorA/activity,officer,heading Contractor Operational Audit,360,360,0,Fits,Back to Vendor Detail,PASS,after/14-360.jpg
+after,/vendors/s01-vendorA/activity,officer,heading Contractor Operational Audit,390,390,0,Fits,Back to Vendor Detail,PASS,after/14-390.jpg
+after,/vendors/s01-vendorA/activity,officer,heading Contractor Operational Audit,768,768,0,Fits,Back to Vendor Detail,PASS,after/14-768.jpg
+after,/vendors/s01-vendorA/activity,officer,heading Contractor Operational Audit,1366,1366,0,Fits,Back to Vendor Detail,PASS,after/14-1366.jpg
+after,/workertrust,officer,heading WorkerTrust,320,320,0,Fits,Refresh Feed,PASS,after/15-320.jpg
+after,/workertrust,officer,heading WorkerTrust,360,360,0,Fits,Refresh Feed,PASS,after/15-360.jpg
+after,/workertrust,officer,heading WorkerTrust,390,390,0,Fits,Refresh Feed,PASS,after/15-390.jpg
+after,/workertrust,officer,heading WorkerTrust,768,768,0,Fits,Refresh Feed,PASS,after/15-768.jpg
+after,/workertrust,officer,heading WorkerTrust,1366,1366,0,Fits,Refresh Feed,PASS,after/15-1366.jpg
+after,/intelligence,officer,heading InfraPulse Intelligence,320,320,0,Fits,QA corridor shared,PASS,after/16-320.jpg
+after,/intelligence,officer,heading InfraPulse Intelligence,360,360,0,Fits,QA corridor shared,PASS,after/16-360.jpg
+after,/intelligence,officer,heading InfraPulse Intelligence,390,390,0,Fits,QA corridor shared,PASS,after/16-390.jpg
+after,/intelligence,officer,heading InfraPulse Intelligence,768,768,0,Fits,QA corridor shared,PASS,after/16-768.jpg
+after,/intelligence,officer,heading InfraPulse Intelligence,1366,1366,0,Fits,QA corridor shared,PASS,after/16-1366.jpg
+after,/quality-inspection,alternate,heading AI Visual Quality,320,320,0,Fits,Sync Vault (1),PASS,after/17-320.jpg
+after,/quality-inspection,alternate,heading AI Visual Quality,360,360,0,Fits,Sync Vault (1),PASS,after/17-360.jpg
+after,/quality-inspection,alternate,heading AI Visual Quality,390,390,0,Fits,Sync Vault (1),PASS,after/17-390.jpg
+after,/quality-inspection,alternate,heading AI Visual Quality,768,768,0,Fits,Sync Vault (1),PASS,after/17-768.jpg
+after,/quality-inspection,alternate,heading AI Visual Quality,1366,1366,0,Fits,Sync Vault (1),PASS,after/17-1366.jpg
+after,/human-review,alternate,heading Quality Inspection & Human,320,320,0,Fits,Refresh,PASS,after/18-320.jpg
+after,/human-review,alternate,heading Quality Inspection & Human,360,360,0,Fits,Refresh,PASS,after/18-360.jpg
+after,/human-review,alternate,heading Quality Inspection & Human,390,390,0,Fits,Refresh,PASS,after/18-390.jpg
+after,/human-review,alternate,heading Quality Inspection & Human,768,768,0,Fits,Refresh,PASS,after/18-768.jpg
+after,/human-review,alternate,heading Quality Inspection & Human,1366,1366,0,Fits,Refresh,PASS,after/18-1366.jpg
+after,/human-review/s02-review,alternate,heading QA-S02,320,320,0,Fits,Inspection Queue,PASS,after/19-320.jpg
+after,/human-review/s02-review,alternate,heading QA-S02,360,360,0,Fits,Inspection Queue,PASS,after/19-360.jpg
+after,/human-review/s02-review,alternate,heading QA-S02,390,390,0,Fits,Inspection Queue,PASS,after/19-390.jpg
+after,/human-review/s02-review,alternate,heading QA-S02,768,768,0,Fits,Inspection Queue,PASS,after/19-768.jpg
+after,/human-review/s02-review,alternate,heading QA-S02,1366,1366,0,Fits,Inspection Queue,PASS,after/19-1366.jpg
+after,/corrective-actions,alternate,heading Corrective Action & Rework,320,320,0,Fits,Refresh,PASS,after/20-320.jpg
+after,/corrective-actions,alternate,heading Corrective Action & Rework,360,360,0,Fits,Refresh,PASS,after/20-360.jpg
+after,/corrective-actions,alternate,heading Corrective Action & Rework,390,390,0,Fits,Refresh,PASS,after/20-390.jpg
+after,/corrective-actions,alternate,heading Corrective Action & Rework,768,768,0,Fits,Refresh,PASS,after/20-768.jpg
+after,/corrective-actions,alternate,heading Corrective Action & Rework,1366,1366,0,Fits,Refresh,PASS,after/20-1366.jpg
+after,/my-corrective-actions,vendorA,heading Vendor Remediation,320,320,0,Fits,Refresh Notices,PASS,after/21-320.jpg
+after,/my-corrective-actions,vendorA,heading Vendor Remediation,360,360,0,Fits,Refresh Notices,PASS,after/21-360.jpg
+after,/my-corrective-actions,vendorA,heading Vendor Remediation,390,390,0,Fits,Refresh Notices,PASS,after/21-390.jpg
+after,/my-corrective-actions,vendorA,heading Vendor Remediation,768,768,0,Fits,Refresh Notices,PASS,after/21-768.jpg
+after,/my-corrective-actions,vendorA,heading Vendor Remediation,1366,1366,0,Fits,Refresh Notices,PASS,after/21-1366.jpg
+after,/evidence,vendorA,heading Photographic Evidence,320,320,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-lg transition-all whitespa 378,Mobile Field Capture,PASS,after/22-320.jpg
+after,/evidence,vendorA,heading Photographic Evidence,360,360,0,Contained BUTTON px-3 py-1.5 text-xs font-semibold rounded-lg transition-all whitespa 378,Mobile Field Capture,PASS,after/22-360.jpg
+after,/evidence,vendorA,heading Photographic Evidence,390,390,0,Fits,Mobile Field Capture,PASS,after/22-390.jpg
+after,/evidence,vendorA,heading Photographic Evidence,768,768,0,Fits,Mobile Field Capture,PASS,after/22-768.jpg
+after,/evidence,vendorA,heading Photographic Evidence,1366,1366,0,Fits,Mobile Field Capture,PASS,after/22-1366.jpg
+after,/milestones,officer,heading Milestone & Payment,320,320,0,Fits,All Approvals Eligible (Ready) Locked Approved Rejected,PASS,after/23-320.jpg
+after,/milestones,officer,heading Milestone & Payment,360,360,0,Fits,All Approvals Eligible (Ready) Locked Approved Rejected,PASS,after/23-360.jpg
+after,/milestones,officer,heading Milestone & Payment,390,390,0,Fits,All Approvals Eligible (Ready) Locked Approved Rejected,PASS,after/23-390.jpg
+after,/milestones,officer,heading Milestone & Payment,768,768,0,Fits,All Approvals Eligible (Ready) Locked Approved Rejected,PASS,after/23-768.jpg
+after,/milestones,officer,heading Milestone & Payment,1366,1366,0,Fits,All Approvals Eligible (Ready) Locked Approved Rejected,PASS,after/23-1366.jpg
+after,/analytics,officer,heading Operational Analytics,320,320,0,Fits,Scoring Weights (v1),PASS,after/24-320.jpg
+after,/analytics,officer,heading Operational Analytics,360,360,0,Fits,Scoring Weights (v1),PASS,after/24-360.jpg
+after,/analytics,officer,heading Operational Analytics,390,390,0,Fits,Scoring Weights (v1),PASS,after/24-390.jpg
+after,/analytics,officer,heading Operational Analytics,768,768,0,Fits,Scoring Weights (v1),PASS,after/24-768.jpg
+after,/analytics,officer,heading Operational Analytics,1366,1366,0,Fits,Scoring Weights (v1),PASS,after/24-1366.jpg
+after,/analytics/vendors,officer,heading Contractor Performance,320,320,0,Fits,Export Directory CSV,PASS,after/25-320.jpg
+after,/analytics/vendors,officer,heading Contractor Performance,360,360,0,Fits,Export Directory CSV,PASS,after/25-360.jpg
+after,/analytics/vendors,officer,heading Contractor Performance,390,390,0,Fits,Export Directory CSV,PASS,after/25-390.jpg
+after,/analytics/vendors,officer,heading Contractor Performance,768,768,0,Fits,Export Directory CSV,PASS,after/25-768.jpg
+after,/analytics/vendors,officer,heading Contractor Performance,1366,1366,0,Fits,Export Directory CSV,PASS,after/25-1366.jpg
+after,/analytics/vendors/s01-vendorA,officer,heading QA contractor A,320,320,0,Fits,Back to Contractor Directory,PASS,after/26-320.jpg
+after,/analytics/vendors/s01-vendorA,officer,heading QA contractor A,360,360,0,Fits,Back to Contractor Directory,PASS,after/26-360.jpg
+after,/analytics/vendors/s01-vendorA,officer,heading QA contractor A,390,390,0,Fits,Back to Contractor Directory,PASS,after/26-390.jpg
+after,/analytics/vendors/s01-vendorA,officer,heading QA contractor A,768,768,0,Fits,Back to Contractor Directory,PASS,after/26-768.jpg
+after,/analytics/vendors/s01-vendorA,officer,heading QA contractor A,1366,1366,0,Fits,Back to Contractor Directory,PASS,after/26-1366.jpg
+after,/analytics/vendor-comparison,officer,heading Multi-Contractor,320,320,0,Fits,Back to Contractor Directory,PASS,after/27-320.jpg
+after,/analytics/vendor-comparison,officer,heading Multi-Contractor,360,360,0,Fits,Back to Contractor Directory,PASS,after/27-360.jpg
+after,/analytics/vendor-comparison,officer,heading Multi-Contractor,390,390,0,Fits,Back to Contractor Directory,PASS,after/27-390.jpg
+after,/analytics/vendor-comparison,officer,heading Multi-Contractor,768,768,0,Fits,Back to Contractor Directory,PASS,after/27-768.jpg
+after,/analytics/vendor-comparison,officer,heading Multi-Contractor,1366,1366,0,Fits,Back to Contractor Directory,PASS,after/27-1366.jpg
+after,/analytics/projects,officer,heading Project Performance,320,320,0,Fits,Export Projects CSV,PASS,after/28-320.jpg
+after,/analytics/projects,officer,heading Project Performance,360,360,0,Fits,Export Projects CSV,PASS,after/28-360.jpg
+after,/analytics/projects,officer,heading Project Performance,390,390,0,Fits,Export Projects CSV,PASS,after/28-390.jpg
+after,/analytics/projects,officer,heading Project Performance,768,768,0,Fits,Export Projects CSV,PASS,after/28-768.jpg
+after,/analytics/projects,officer,heading Project Performance,1366,1366,0,Fits,Export Projects CSV,PASS,after/28-1366.jpg
+after,/audit-trail,officer,heading Centralized Enterprise,320,320,0,Fits,Verify Cryptographic Integrity,PASS,after/29-320.jpg
+after,/audit-trail,officer,heading Centralized Enterprise,360,360,0,Fits,Verify Cryptographic Integrity,PASS,after/29-360.jpg
+after,/audit-trail,officer,heading Centralized Enterprise,390,390,0,Fits,Verify Cryptographic Integrity,PASS,after/29-390.jpg
+after,/audit-trail,officer,heading Centralized Enterprise,768,768,0,Fits,Verify Cryptographic Integrity,PASS,after/29-768.jpg
+after,/audit-trail,officer,heading Centralized Enterprise,1366,1366,0,Fits,Verify Cryptographic Integrity,PASS,after/29-1366.jpg
+after,/audit-logs,officer,heading Centralized Enterprise,320,320,0,Fits,Verify Cryptographic Integrity,PASS,after/30-320.jpg
+after,/audit-logs,officer,heading Centralized Enterprise,360,360,0,Fits,Verify Cryptographic Integrity,PASS,after/30-360.jpg
+after,/audit-logs,officer,heading Centralized Enterprise,390,390,0,Fits,Verify Cryptographic Integrity,PASS,after/30-390.jpg
+after,/audit-logs,officer,heading Centralized Enterprise,768,768,0,Fits,Verify Cryptographic Integrity,PASS,after/30-768.jpg
+after,/audit-logs,officer,heading Centralized Enterprise,1366,1366,0,Fits,Verify Cryptographic Integrity,PASS,after/30-1366.jpg
+after,/reports,officer,heading Enterprise Data,320,320,0,Fits,Refresh Jobs,PASS,after/31-320.jpg
+after,/reports,officer,heading Enterprise Data,360,360,0,Fits,Refresh Jobs,PASS,after/31-360.jpg
+after,/reports,officer,heading Enterprise Data,390,390,0,Fits,Refresh Jobs,PASS,after/31-390.jpg
+after,/reports,officer,heading Enterprise Data,768,768,0,Fits,Refresh Jobs,PASS,after/31-768.jpg
+after,/reports,officer,heading Enterprise Data,1366,1366,0,Fits,Refresh Jobs,PASS,after/31-1366.jpg
+after,/users,admin,heading Platform User,320,320,0,Fits,Refresh,PASS,after/32-320.jpg
+after,/users,admin,heading Platform User,360,360,0,Fits,Refresh,PASS,after/32-360.jpg
+after,/users,admin,heading Platform User,390,390,0,Fits,Refresh,PASS,after/32-390.jpg
+after,/users,admin,heading Platform User,768,768,0,Fits,Refresh,PASS,after/32-768.jpg
+after,/users,admin,heading Platform User,1366,1366,0,Fits,Refresh,PASS,after/32-1366.jpg
+after,/operations/parties,officer,heading Organisations and representatives,320,320,0,Fits,Accept invitation,PASS,after/33-320.jpg
+after,/operations/parties,officer,heading Organisations and representatives,360,360,0,Fits,Accept invitation,PASS,after/33-360.jpg
+after,/operations/parties,officer,heading Organisations and representatives,390,390,0,Fits,Accept invitation,PASS,after/33-390.jpg
+after,/operations/parties,officer,heading Organisations and representatives,768,768,0,Fits,Accept invitation,PASS,after/33-768.jpg
+after,/operations/parties,officer,heading Organisations and representatives,1366,1366,0,Fits,Accept invitation,PASS,after/33-1366.jpg
+after,/operations/assurance,officer,heading Record assurance,320,320,0,Fits,Preserve records,PASS,after/34-320.jpg
+after,/operations/assurance,officer,heading Record assurance,360,360,0,Fits,Preserve records,PASS,after/34-360.jpg
+after,/operations/assurance,officer,heading Record assurance,390,390,0,Fits,Preserve records,PASS,after/34-390.jpg
+after,/operations/assurance,officer,heading Record assurance,768,768,0,Fits,Preserve records,PASS,after/34-768.jpg
+after,/operations/assurance,officer,heading Record assurance,1366,1366,0,Fits,Preserve records,PASS,after/34-1366.jpg
+after,/profile,officer,heading Operator Profile,320,320,0,Contained BUTTON px-2.5 py-1 text-[10px] font-semibold rounded-md border transition-c 331,Edit Profile Details,PASS,after/35-320.jpg
+after,/profile,officer,heading Operator Profile,360,360,0,Fits,Edit Profile Details,PASS,after/35-360.jpg
+after,/profile,officer,heading Operator Profile,390,390,0,Fits,Edit Profile Details,PASS,after/35-390.jpg
+after,/profile,officer,heading Operator Profile,768,768,0,Fits,Edit Profile Details,PASS,after/35-768.jpg
+after,/profile,officer,heading Operator Profile,1366,1366,0,Fits,Edit Profile Details,PASS,after/35-1366.jpg
+after,/missing-qa-route,officer,heading Route Not Found,320,320,0,Fits,Return to Command Center,PASS,after/36-320.jpg
+after,/missing-qa-route,officer,heading Route Not Found,360,360,0,Fits,Return to Command Center,PASS,after/36-360.jpg
+after,/missing-qa-route,officer,heading Route Not Found,390,390,0,Fits,Return to Command Center,PASS,after/36-390.jpg
+after,/missing-qa-route,officer,heading Route Not Found,768,768,0,Fits,Return to Command Center,PASS,after/36-768.jpg
+after,/missing-qa-route,officer,heading Route Not Found,1366,1366,0,Fits,Return to Command Center,PASS,after/36-1366.jpg
+after,/work-allocation,officer,allocation-filter,390,390,0,Fits,No assignment to an unverified or specialist party,PASS,after/check-allocation-filter.jpg
+after,/operations/parties,officer,register-party,360,360,0,Fits,Register and reload organisation,PASS,after/check-register-party.jpg
+after,/operations/assurance,officer,preserve-release,390,390,0,Fits,Preserve and release QA evidence,PASS,after/check-preserve-release.jpg
+after,/work-dependencies,officer,long-content,390,390,0,Fits,Read and filter project,PASS,after/check-long-content.jpg
+after,/work-dependencies,officer,keyboard,320,320,0,Fits,Open and escape navigation,PASS,after/check-keyboard.jpg
+after,/evidence,vendorA,denied,320,320,0,Fits,Read capture status and instructions,PASS,after/check-denied.jpg
+after,/evidence,vendorA,rotate-denied,760,760,0,Fits,Restore focus and retain draft,PASS,after/check-rotate-denied.jpg
+after,/evidence,vendorA,unsupported,320,320,0,Fits,Read capture status and instructions,PASS,after/check-unsupported.jpg
+after,/evidence,vendorA,rotate-unsupported,760,760,0,Fits,Restore focus and retain draft,PASS,after/check-rotate-unsupported.jpg
+human,/evidence,vendorA,Physical handset,,,,No device or reviewer supplied,"Camera, GPS and orientation",BLOCKED,
+human,/evidence,crew,Tamil approval,,,,No device or reviewer supplied,Crew confirms instructions,BLOCKED,
+human,/evidence,crew,Human screen reader,,,,No device or reviewer supplied,Unaided capture and error correction,BLOCKED,

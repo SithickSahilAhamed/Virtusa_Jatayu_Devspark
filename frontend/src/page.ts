@@ -45,12 +45,13 @@ export class ApplicationView implements OnDestroy {
    const path=routeConfig?.path;
    let view=element(active.page,{});
    if(path==='login'&&auth.isAuthenticated){
-    const to=({VENDOR:'/my-work',FIELD_ENGINEER:'/quality-inspection',FINANCE_OFFICER:'/milestones'} as any)[auth.user.role]||'/overview';
+    const to=auth.permissions.length===1&&auth.permissions[0]==='VIEW_AUDIT_TRAIL'?'/operations/assurance':
+        auth.permissions.length===0?'/operations/parties':({PLATFORM_ADMIN:'/profile',VENDOR:'/my-work',FIELD_ENGINEER:'/quality-inspection',FINANCE_OFFICER:'/milestones'} as any)[auth.user.role]||'/overview';
     view=element(Navigate,{to,replace:true});
    }
    const content=data['permission']?element(PermissionGuard,{requiredPermission:data['permission']},view):view;
    bindRouter(this.router,{params,content});
-   if(path!=='login'&&path!=='unauthorized')view=element(ProtectedRoute,{},element(DashboardLayout,{}));
+   if(path!=='login'&&path!=='unauthorized'&&path!=='tenders')view=element(ProtectedRoute,{},element(DashboardLayout,{}));
    this.tree.render(view,{auth,theme});
   });
  }

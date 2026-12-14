@@ -7,9 +7,9 @@ export const UnauthorizedPage = () => {
     const navigate = routeNavigate();
     const getRoleLandingRoute = (role) => {
         switch (role) {
-            case 'PLATFORM_ADMIN': return '/overview';
+            case 'PLATFORM_ADMIN': return '/profile';
             case 'PROJECT_MANAGER': return '/overview';
-            case 'VENDOR': return '/work-allocation';
+            case 'VENDOR': return '/my-work';
             case 'FIELD_ENGINEER': return '/quality-inspection';
             case 'FINANCE_OFFICER': return '/milestones';
             default: return '/login';

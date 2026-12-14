@@ -3,7 +3,7 @@ import { evidenceService } from '../services/evidenceService';
 import { backendClient } from '../services/api';
 import { EvidenceDetail, EvidenceIntegrityResponse, EvidenceListResponse } from '../types/evidence';
 import { getStoredEvidence, saveStoredEvidence, getAllMergedEvidence } from './data/mockEvidence';
-import { analyzeImageAuthenticity, hammingDistance } from '../utils/imageAuthenticity';
+import { analyzeImageAuthenticity, checkPixels, hammingDistance } from '../utils/imageAuthenticity';
 import { EvidenceItem } from '../types';
 
 vi.mock('../services/api', () => ({
@@ -171,43 +171,24 @@ describe('Stage 08: Photo Evidence Management Frontend Tests', () => {
       expect(hammingDistance('a1b2', 'a1b3')).toBe(1);
     });
 
-    it('correctly classifies authentic field photos vs synthetic or fake artifacts', async () => {
-      const dummyRealDataUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-      const realResult = await analyzeImageAuthenticity(
-        dummyRealDataUrl,
-        'dsc_trench_depth_inspection.jpg',
-        [{ id: 'EVD-9001', pHash: '0000111122223333' }]
-      );
-
-      expect(realResult.isAuthentic).toBe(true);
-      expect(realResult.verdict).toBe('AUTHENTIC_REAL');
-      expect(realResult.confidenceScore).toBeGreaterThanOrEqual(90);
-
-      const fakeResult = await analyzeImageAuthenticity(
-        dummyRealDataUrl,
-        'dummy_synthetic_mockup.png',
-        [{ id: 'EVD-9001', pHash: '0000111122223333' }]
-      );
-
-      expect(fakeResult.isAuthentic).toBe(false);
-      expect(fakeResult.verdict).toBe('CONFIRMED_FAKE');
-      expect(fakeResult.reasons.length).toBeGreaterThan(0);
+    it('does not invent confidence or infer authenticity from a filename',async()=>{
+      for(const name of ['normal.jpg','fake.png']){
+        const output=await analyzeImageAuthenticity('invalid',name,[]);
+        expect(['UNSUPPORTED','FAILED']).toContain(output.verdict);
+        expect(output).not.toHaveProperty('confidenceScore');
+      }
+      expect((await analyzeImageAuthenticity('', 'none',[])).verdict).toBe('UNAVAILABLE');
     });
 
-    it('detects duplicate perceptual hash collisions against existing vault records', async () => {
-      const dummyDataUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-      // In fallback/node, fallbackHash is 'e4f5a6b7c8d9e0f1'
-      const duplicateResult = await analyzeImageAuthenticity(
-        dummyDataUrl,
-        'site_photo_resubmission.jpg',
-        [{ id: 'EVD-9005', pHash: 'e4f5a6b7c8d9e0f1' }]
-      );
-
-      expect(duplicateResult.isDuplicate).toBe(true);
-      expect(duplicateResult.isAuthentic).toBe(false);
-      expect(duplicateResult.verdict).toBe('DUPLICATE_COLLISION');
-      expect(duplicateResult.verdictBadge).toBe('FLAGGED');
-      expect(duplicateResult.reasons[0]).toContain('pHash collision detected');
+    it('computes an advisory difference hash from measured pixels',()=>{
+      const pixels=new Uint8ClampedArray(9*8*4);
+      pixels[0]=255;
+      const check=checkPixels(pixels,[]);
+      expect(check.perceptualHash).toBe('0000000000000001');
+      expect(check.verdict).toBe('PENDING');
+      const duplicate=checkPixels(pixels,[{id:'other',pHash:check.perceptualHash}]);
+      expect(duplicate.verdict).toBe('POSSIBLE_DUPLICATE');
+      expect(duplicate.matchedId).toBe('other');
     });
 
     it('persists uploaded evidence in localStorage and merges with active vault items', () => {

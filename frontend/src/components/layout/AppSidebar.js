@@ -87,7 +87,7 @@ const collapsibleCategories = [
             { label: 'Quality Inspection', path: '/quality-inspection', icon: ShieldCheck, tileBg: 'bg-[#DB2777]', requiredPermission: 'REVIEW_EVIDENCE' },
             { label: 'Human Review', path: '/human-review', icon: ClipboardCheck, tileBg: 'bg-[#9333EA]', requiredPermission: 'REVIEW_EVIDENCE' },
             { label: 'Corrective Actions', path: '/corrective-actions', icon: Wrench, tileBg: 'bg-[#EA580C]', requiredPermission: 'REVIEW_EVIDENCE' },
-            { label: 'Evidence Center', path: '/evidence', icon: Camera, tileBg: 'bg-[#0D9488]', requiredPermission: 'SUBMIT_EVIDENCE' },
+            { label: 'Evidence Center', path: '/evidence', icon: Camera, tileBg: 'bg-[#0D9488]', requiredPermission: 'EVIDENCE_ACCESS' },
         ],
     },
     {
@@ -117,6 +117,11 @@ const collapsibleCategories = [
         icon: HelpCircle,
         tileBg: 'bg-[#10B981]',
         items: [
+            { label: 'Funding and packages', path: '/operations/packages', icon: ShieldCheck, tileBg: 'bg-[#0369a1]' },
+            { label: 'Tender register', path: '/operations/notices', icon: ShieldCheck, tileBg: 'bg-[#0369a1]' },
+            { label: 'Boundary review', path: '/operations/extents', icon: ShieldCheck, tileBg: 'bg-[#0369a1]' },
+            { label: 'Organisations', path: '/operations/parties', icon: Users, tileBg: 'bg-[#0369a1]' },
+            { label: 'Record assurance', path: '/operations/assurance', icon: ShieldCheck, tileBg: 'bg-[#0369a1]', requiredPermission: 'VIEW_AUDIT_TRAIL' },
             { label: 'Operator Profile', path: '/profile', icon: User, tileBg: 'bg-[#059669]' },
         ],
     },
@@ -225,5 +230,5 @@ export const AppSidebar = ({ collapsed, onToggleCollapse, mobileOpen, onCloseMob
     return (element(Fragment, null,
         element("aside", { className: `hidden lg:flex flex-col shrink-0 sticky top-[104px] max-h-[calc(100vh-120px)] rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_rgba(15,23,42,0.05)] overflow-hidden transition-all duration-300 ${collapsed ? 'w-[76px]' : 'w-[258px]'}` }, renderSidebarBody(false)),
         mobileOpen && (element("div", { onClick: onCloseMobile, className: "fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs lg:hidden transition-opacity duration-200", "aria-hidden": "true" })),
-        element("aside", { className: `fixed top-0 bottom-0 left-0 z-50 w-[272px] bg-white border-r border-slate-200 shadow-2xl lg:hidden transition-transform duration-300 ease-in-out ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}` }, renderSidebarBody(true))));
+        element("aside", { id:"mobile-sidebar",inert:!mobileOpen,"aria-label":"Navigation",className: `fixed top-0 bottom-0 left-0 z-50 w-[272px] bg-white border-r border-slate-200 shadow-2xl lg:hidden transition-transform duration-300 ease-in-out ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}` }, mobileOpen&&element("button",{type:"button",className:"p-2 text-blue-800",onClick:onCloseMobile},"Close navigation"),renderSidebarBody(true))));
 };

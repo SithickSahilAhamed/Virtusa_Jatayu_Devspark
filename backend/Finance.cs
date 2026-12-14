@@ -26,7 +26,7 @@ public class FinanceReviewController(InfraDb context, AuditService recorder) : F
     [HttpPost("payment-requests/{requestId}/decisions"), Authorize("REVIEW_PAYMENT_REQUEST")]
     public async Task<Envelope> Decide(string requestId, FinancialDecisionRequest x)
     {
-        await using var tx = await db.Database.BeginTransactionAsync();
+        await using var tx = db.Database.CurrentTransaction == null ? await db.Database.BeginTransactionAsync() : null;
         var r = await FindRequest(requestId);
         if (r.CreatedBy == Actor)
             throw new ApiFailure("Separation of duties violation: You cannot review or approve a payment request that you submitted", 403);
@@ -58,14 +58,14 @@ public class FinanceReviewController(InfraDb context, AuditService recorder) : F
             _ => throw new ApiFailure("Malformed JSON request payload or unreadable input")
         };
         await Save("FINANCIAL_DECISION_" + x.DecisionType, "PAYMENT_REQUEST", r.Id, $"Finance decision recorded: {x.DecisionType} for request {r.PaymentRequestCode}", x.Reason);
-        await tx.CommitAsync();
+        if(tx!=null) await tx.CommitAsync();
         return Envelope.Ok(await RequestDto(r), "Financial approval decision recorded successfully");
     }
     [HttpPost("payment-requests/{requestId}/authorize"), Authorize("AUTHORIZE_PAYMENTS")]
     public async Task<Envelope> Issue(string requestId, AuthorizePaymentRequest x)
     {
         const string message = "Simulated payment authorization issued successfully";
-        await using var tx = await db.Database.BeginTransactionAsync();
+        await using var tx = db.Database.CurrentTransaction == null ? await db.Database.BeginTransactionAsync() : null;
         var prior = await db.PaymentAuthorizations.FromSqlInterpolated($"SELECT * FROM payment_authorizations WITH (UPDLOCK,HOLDLOCK) WHERE idempotency_key={x.IdempotencyKey}").FirstOrDefaultAsync();
         if (prior != null)
             return Envelope.Ok(await Payment(prior), message);
@@ -90,7 +90,7 @@ public class FinanceReviewController(InfraDb context, AuditService recorder) : F
         r.UpdatedAt = m.UpdatedAt = now;
         m.Status = amount >= check.RemainingPayableAmount ? "PAYMENT_APPROVED" : "PARTIALLY_PAID";
         await Save("PAYMENT_AUTHORIZED_SIMULATED", "PAYMENT_AUTHORIZATION", pa.Id, $"Simulated payment authorization issued: {pa.PaymentCode} ({pa.AuthorizationReference})", $"Amount: {pa.Currency} {amount} [SIMULATED - NO REAL FUNDS TRANSFERRED]");
-        await tx.CommitAsync();
+        if(tx!=null) await tx.CommitAsync();
         return Envelope.Ok(await Payment(pa), message);
     }
     [HttpGet("dashboard/summary"), Authorize("VIEW_MILESTONES")]
@@ -172,7 +172,7 @@ public class PaymentAuthorizationController(InfraDb context, AuditService record
     [HttpPost("{paymentId}/simulate-settlement"), Authorize("AUTHORIZE_PAYMENTS")]
     public async Task<Envelope> Settle(string paymentId)
     {
-        await using var tx = await db.Database.BeginTransactionAsync();
+        await using var tx = db.Database.CurrentTransaction == null ? await db.Database.BeginTransactionAsync() : null;
         var pa = await db.PaymentAuthorizations.FromSqlInterpolated($"SELECT * FROM payment_authorizations WITH (UPDLOCK,HOLDLOCK) WHERE id={paymentId}").SingleOrDefaultAsync() ?? throw new ApiFailure("Payment authorization not found with id: " + paymentId, 404);
         if (pa.Status == "SETTLED_SIMULATED")
             throw new ApiFailure("Payment has already reached SETTLED_SIMULATED status");
@@ -185,7 +185,7 @@ public class PaymentAuthorizationController(InfraDb context, AuditService record
         m.Status = await Settled(m.Id) + pa.AuthorizedAmount >= m.MilestoneValue ? "PAID" : "PARTIALLY_PAID";
         m.UpdatedAt = pa.SettledAt.Value;
         await Save("PAYMENT_SETTLED_SIMULATED", "PAYMENT_AUTHORIZATION", pa.Id, "Simulated settlement completed for payment " + pa.PaymentCode, $"Settled amount: {pa.Currency} {pa.AuthorizedAmount} [SIMULATED]");
-        await tx.CommitAsync();
+        if(tx!=null) await tx.CommitAsync();
         return Envelope.Ok(await Payment(pa), "Simulated settlement completed successfully");
     }
 }

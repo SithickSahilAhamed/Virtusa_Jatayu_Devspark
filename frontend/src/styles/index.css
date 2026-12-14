@@ -88,7 +88,7 @@
     -moz-osx-font-smoothing: grayscale;
     margin: 0;
     padding: 0;
-    overflow-x: hidden;
+
   }
 
   html.dark body {
@@ -635,3 +635,57 @@ html.dark .hover\:text-purple-800:hover {
 :where(html.dark) .leaflet-control-attribution a {
   color: #60A5FA !important;
 }
+
+/* Keep wide data in its own keyboard-accessible scroll region. */
+.data-region {max-inline-size:100%; overflow-x:auto; overscroll-behavior-inline:contain}
+:where(main,[role=dialog]) :where(.flex,.grid) > :where(div,section,article,form,label,fieldset) {min-inline-size:0}
+:where(main,[role=dialog]) :where(select,input,textarea,canvas,video,img,svg:not(.leaflet-zoom-animated),.leaflet-container) {max-inline-size:100%}
+:where(main,[role=dialog]) :where(h1,h2,h3,h4,p,pre,label,dd) {overflow-wrap:anywhere}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible {outline:3px solid #0976cf !important;outline-offset:2px;scroll-margin-block:10rem}
+[role=dialog] {max-block-size:92dvh;overflow-wrap:anywhere;flex-wrap:nowrap}
+[role=dialog] > * {max-inline-size:100%;min-inline-size:0}
+[role=dialog] > .overflow-y-auto {min-block-size:0}
+@media(max-height:540px){
+  [role=dialog] {overflow-y:auto}
+  [role=dialog] > * {flex:none;overflow:visible}
+}
+[role=dialog] :where(button,select) {max-inline-size:100%;white-space:normal}
+@media(max-width: 1023px){
+  main :where(button,a,select,input,textarea) {scroll-margin-block:10rem}
+  main :where(.flex.items-center.justify-between,.flex.items-start.justify-between):not(td *,tr *, .data-region *),
+  [role=dialog] .flex.justify-between {flex-wrap:wrap; row-gap:.5rem}
+  main :where(.grid,.flex,form,section,article):not(.leaflet-container *,td *,th *) {max-inline-size:100%}
+  main :where(button,a):not(.data-region *, .leaflet-container *) {max-inline-size:100%;overflow-wrap:anywhere}
+  main .leaflet-container {isolation:isolate}
+  main pre {white-space:pre-wrap}
+  main :where(.grid-cols-4,.grid-cols-5,.grid-cols-6) {grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}
+  header .absolute.right-0 {max-inline-size:calc(100vw - 2.5rem)}
+}
+@media(max-width: 639px){
+  main .flex:not(.flex-col,[role=dialog],.data-region *,td *,th *, .leaflet-container *, .overflow-x-auto) {flex-wrap:wrap}
+  main :where(button,a):not(.data-region *, .leaflet-container *, .overflow-x-auto *) {white-space:normal}
+  main :where(.grid-cols-2,.grid-cols-3) {grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr))}
+  header.sticky {position:relative}
+}
+@media(prefers-reduced-motion:reduce){:focus-visible{scroll-behavior:auto}}
+
+/* Versioned registers */
+.reg { color:#152d43; background:#f5f8fb; min-width:0; padding:clamp(.6rem,2vw,1.5rem); overflow-wrap:anywhere; line-height:1.55; border-radius:1rem }
+.public-register { max-width:70rem; margin:auto; min-height:100vh }
+.reg h1 { font-size:clamp(1.4rem,4vw,2rem); font-weight:750 }
+.reg h2 { font-size:1.2rem; margin:1.25rem 0 .4rem; color:#155e75; font-weight:700 }
+.reg h3,.reg summary { font-weight:650 }
+.reg :where(article,details,form,pre) { display:block; min-width:0; padding:clamp(.55rem,1.4vw,1rem); margin:.6rem 0; background:white; border:1px solid #cbd5e1; border-radius:.7rem; white-space:normal }
+.reg pre { white-space:pre-wrap }
+.reg summary { cursor:pointer; color:#075985; min-height:2rem }
+.reg button { background:#075985; border-radius:.5rem; min-height:44px; padding:.55rem .8rem; color:white; margin:.35rem .4rem .35rem 0; max-width:100% }
+.reg button:disabled { background:#58697a }
+.reg nav { display:flex; gap:1rem; flex-wrap:wrap; margin:.7rem 0 }
+.reg a:not(.leaflet-control-zoom-in,.leaflet-control-zoom-out) { text-decoration:underline; color:#075985; font-weight:600 }
+.reg :where(dl,.reg-inputs) { display:grid; gap:.65rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); margin:.6rem 0 }
+.reg :where(label,dl>div) { min-width:0; display:block }
+.reg dt,.reg label { font-size:.9rem; color:#344966; font-weight:600 }
+.reg :is(input,textarea,select) { display:block; min-width:0; width:100%; border:1px solid #698095; border-radius:.4rem; padding:.5rem; background:#fff; font-size:1rem; min-height:44px; font-weight:400 }
+.reg :focus-visible { outline:3px solid #b45309; outline-offset:2px }
+.reg [role=alert] { color:#9f1239; font-weight:600 }
+.reg [role=status]:not(:empty){ background:#dbeafe; padding:.75rem }

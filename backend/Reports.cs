@@ -18,6 +18,7 @@ public class ReportExportController(InfraDb context, AuditService recorder) : Pe
             double d => d.ToString("0.0###############", CultureInfo.InvariantCulture),
             _ => Convert.ToString(value, CultureInfo.InvariantCulture) ?? ""
         };
+        if(s.TrimStart().FirstOrDefault() is '=' or '+' or '-' or '@' && value is string) s="'"+s;
         return s.IndexOfAny([',', '"', '\n']) < 0 ? s : "\"" + s.Replace("\"", "\"\"") + "\"";
     }
     async Task<string> Csv(ReportInput x)
@@ -38,7 +39,7 @@ public class ReportExportController(InfraDb context, AuditService recorder) : Pe
                     var a = await db.WorkAssignments.Where(a => a.ProjectId == p.Id).Select(a => a.Status).ToListAsync();
                     int done = a.Count(s => s == "COMPLETED");
                     // ReportExportService emits this literal for milestone progress independently of the dashboard.
-                    Row(p.ProjectCode, p.ProjectName, p.Status, p.Budget, a.Count, done, Rate(done, a.Count).ToString("F2", CultureInfo.InvariantCulture), "100.00");
+                    Row(p.ProjectCode, p.ProjectName, p.Status, db.PrivateFunding.Contains(p.Id)?null:p.Budget, a.Count, done, Rate(done, a.Count).ToString("F2", CultureInfo.InvariantCulture), "100.00");
                 }
                 break;
             case "WORK_ASSIGNMENT":
@@ -75,12 +76,12 @@ public class ReportExportController(InfraDb context, AuditService recorder) : Pe
     async Task<AnalyticsReportJobsRow> Find(string id, string action)
     {
         var job = await db.AnalyticsReportJobs.FirstOrDefaultAsync(j => j.Id == id || j.ReportCode == id) ?? throw new ApiFailure("Report job not found: " + id, 404);
-        if (Role != "PLATFORM_ADMIN" && job.RequestedBy != Actor)
+        if (!User.HasClaim("permission","EXPORT_REPORTS") || job.ReportType=="AUDIT_EVENT" && !User.HasClaim("permission","VIEW_AUDIT_TRAIL") || job.RequestedBy != Actor || job.ScopeDigest!=db.ScopeDigest)
             throw new ApiFailure($"Unauthorized to {action} other user's report job", 403);
         return job;
     }
     [HttpGet, HttpGet("jobs"), Authorize("VIEW_ANALYTICS")]
-    public Task<Envelope> List(int page = 0, int size = 20) => Pages.Map(db.AnalyticsReportJobs.Where(j => Role == "PLATFORM_ADMIN" || j.RequestedBy == Actor).OrderByDescending(j => j.CreatedAt), page, size, Dto, "Operation successful");
+    public Task<Envelope> List(int page = 0, int size = 20) => Pages.Map(db.AnalyticsReportJobs.Where(j => j.RequestedBy == Actor).OrderByDescending(j => j.CreatedAt), page, size, Dto, "Operation successful");
     [HttpGet("{reportId}"), HttpGet("jobs/{reportId}"), Authorize("VIEW_ANALYTICS")]
     public async Task<Envelope> Get(string reportId) => Envelope.Ok(await Dto(await Find(reportId, "access")));
     [HttpGet("{reportId}/download"), HttpGet("jobs/{reportId}/download"), Authorize("VIEW_ANALYTICS")]
@@ -88,10 +89,13 @@ public class ReportExportController(InfraDb context, AuditService recorder) : Pe
     [HttpPost("export"), Authorize("EXPORT_REPORTS")]
     public async Task<IActionResult> Export(ReportInput x)
     {
+        if (x.ProjectId!=null && !await db.Projects.AnyAsync(p=>p.Id==x.ProjectId) ||
+            x.VendorId!=null && !await db.Vendors.AnyAsync(v=>v.Id==x.VendorId)) throw new ApiFailure("Scope unavailable",404);
+        if(x.ReportType=="AUDIT_EVENT" && !User.HasClaim("permission","VIEW_AUDIT_TRAIL")) throw new ApiFailure("Audit scope required",403);
         var csv = await Csv(x);
         var seq = (await db.Database.SqlQueryRaw<long>("SELECT NEXT VALUE FOR report_seq AS [Value]").ToListAsync()).Single();
         var now = DateTimeOffset.UtcNow;
-        var job = new AnalyticsReportJobsRow { Id = NewId(), ReportCode = "REP-" + seq, ReportType = x.ReportType, Title = string.IsNullOrWhiteSpace(x.Title) ? "Report: " + x.ReportType : x.Title, RequestedBy = Actor, Format = "CSV", Status = "COMPLETED", RecordCount = csv.TrimEnd('\n').Count(ch => ch == '\n'), OutputReference = csv, CreatedAt = now, CompletedAt = now };
+        var job = new AnalyticsReportJobsRow { Id = NewId(), ReportCode = "REP-" + seq, ReportType = x.ReportType, Title = string.IsNullOrWhiteSpace(x.Title) ? "Report: " + x.ReportType : x.Title, RequestedBy = Actor, ScopeDigest=db.ScopeDigest, Format = "CSV", Status = "COMPLETED", RecordCount = csv.TrimEnd('\n').Count(ch => ch == '\n'), OutputReference = csv, CreatedAt = now, CompletedAt = now };
         db.Add(job);
         await Record(new()
         {

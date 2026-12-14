@@ -1,3 +1,4 @@
+import {crew} from './crew';
 import {element,Fragment,localSignal,derive,observe,stable,reference,authState,themeState} from "../view";
 
 import { MapPin, Eye, Camera, Compass, AlertTriangle, CheckCircle2, XCircle, ShieldAlert, ShieldCheck, Layers, Clock, Fingerprint, UploadCloud, HardHat, Cpu, Ruler, FileCheck2, SlidersHorizontal, FilterX, Sparkles, RefreshCw } from "../icons";
@@ -35,7 +36,9 @@ const SAMPLE_PRESETS = [
     },
 ];
 export const EvidencePage = () => {
-    const {user}=authState();
+    const {user,hasPermission}=authState();
+    const [lang,language]=localSignal('en');
+    const copy=crew[lang];
     const [evidenceList,setEvidenceList]=localSignal([]);
     const [assignments,setAssignments]=localSignal([]);
     const [file,setFile]=localSignal(null);
@@ -56,7 +59,7 @@ export const EvidencePage = () => {
     const [gpsLoading, setGpsLoading] = localSignal(false);
     const [gpsData, setGpsData] = localSignal(null);
     const [gpsStatus,setGpsStatus]=localSignal('UNVERIFIED_NO_GPS');
-    const [sensorOrientation,setSensorOrientation]=localSignal({alpha:'Unknown',beta:'Unknown',gamma:'Unknown'});
+    const [sensorOrientation,setSensorOrientation]=localSignal(null);
     const [description, setDescription] = localSignal('');
     const [isSubmitting, setIsSubmitting] = localSignal(false);
     const [successToast, setSuccessToast] = localSignal(null);
@@ -74,7 +77,7 @@ export const EvidencePage = () => {
                 verificationStatus:e.reviewStatus==='APPROVED'?'VERIFIED':e.reviewStatus==='REJECTED'?'REJECTED':
                     e.duplicateStatus!=='UNIQUE'||e.geofenceStatus==='OUT_OF_BOUNDS'?'FLAGGED':e.reviewStatus,
                 coordinates:{lat:e.latitude,lng:e.longitude},physicalMeasurementStatus:e.measurement?e.measurement.measurementType+' '+e.measurement.measuredValue+' '+e.measurement.unit:'No measurement recorded for this assignment',
-                monocularDepthEstimate:e.vision?.qualityStatus||e.reviewNotes||'No depth assessment recorded'}));
+                monocularDepthEstimate:e.vision?.qualityStatus||e.reviewNotes||'No inspection recorded'}));
             if(live)setEvidenceList(items);
             for(let i=0;live && i<items.length;i++){
                 const imageUrl=await preview(rows[i].id);
@@ -135,17 +138,18 @@ export const EvidencePage = () => {
     const handleAcquireGps=()=>{
         setGpsData(null);
         setGpsStatus('UNVERIFIED_NO_GPS');
-        if(!navigator.geolocation)return;
+        if(!navigator.geolocation){setGpsStatus('UNSUPPORTED');return;}
         setGpsLoading(true);
         navigator.geolocation.getCurrentPosition(({coords})=>{
             setGpsData({lat:coords.latitude,lng:coords.longitude,accuracy:coords.accuracy});
             setGpsLoading(false);
             setGpsStatus('PENDING');
-        },()=>setGpsLoading(false),{enableHighAccuracy:true,timeout:12000});
+        },err=>{setGpsLoading(false);setGpsStatus(err.code===1?'DENIED':err.code===2?'UNAVAILABLE':'FAILED');},{enableHighAccuracy:true,timeout:12000});
     };
     const triggerAuthenticityAnalysis = async (imageUrl, fileName) => {
         try {
             setIsScanning(true);
+            setScanResult(null);
             const result = await analyzeImageAuthenticity(imageUrl, fileName, existingHashes);
             setScanResult(result);
         }
@@ -168,6 +172,7 @@ export const EvidencePage = () => {
                 setCapturedImage(result);
                 triggerAuthenticityAnalysis(result, file.name);
             };
+            reader.onerror=()=>{setFile(null);setScanResult({verdict:'FAILED'});};
             reader.readAsDataURL(file);
         }
     };
@@ -190,8 +195,9 @@ export const EvidencePage = () => {
             setDescription('');setGpsData(null);
             refresh(v=>v+1);
             setSuccessToast(saved.evidenceCode+' stored. Geofence: '+saved.geofenceStatus);
-            try {await aiVisionService.analyzeEvidence(saved.id)}
-            catch(e){setError('Upload saved. Analysis unavailable: '+e.message)}
+            setSuccessToast(saved.evidenceCode+' stored. '+copy.PENDING);
+            try {await aiVisionService.analyzeEvidence(saved.id);refresh(v=>v+1);setSuccessToast(saved.evidenceCode+' stored. Analysis returned.')}
+            catch(e){setSuccessToast(null);setError('Upload saved. '+(e.response?.status===500?copy.FAILED:copy.UNAVAILABLE))}
             setTimeout(()=>setSuccessToast(null),8000);
         }catch(e){window.alert(e.message)}
         finally{setIsSubmitting(false)}
@@ -242,8 +248,8 @@ export const EvidencePage = () => {
     return (element(PageContainer, null,error && element('p',{role:'alert'},error),
         element(PageHeader, { title: "Photographic Evidence Vault", subtitle: "Geotagged civil infrastructure field photography with real-time GPS geofencing, perceptual duplicate detection, and computer vision quality inspection.", badge: element("span", { className: "px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200 flex items-center gap-1.5" },
                 element("span", { className: "w-2 h-2 rounded-full bg-blue-500 animate-pulse" }),
-                isFiltered ? `Showing ${filteredEvidence.length} of ${evidenceList.length} Photos` : `${evidenceList.length} Media Files`), actions: element("button", { onClick: () => {
-                    setIsCaptureModalOpen(true);
+                isFiltered ? `Showing ${filteredEvidence.length} of ${evidenceList.length} Photos` : `${evidenceList.length} Media Files`), actions: hasPermission("SUBMIT_EVIDENCE") && element("button", { onClick: () => {
+                    setSensorOrientation(null);setIsCaptureModalOpen(true);
                 handleAcquireGps();
                 }, className: "flex items-center gap-2 px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-xs font-semibold shadow-sm transition-all" },
                 element(Camera, { className: "w-4 h-4 text-blue-400" }),
@@ -263,27 +269,25 @@ export const EvidencePage = () => {
                     element("span", { className: "text-[11px] font-bold text-ink-muted uppercase tracking-wider block" }, "GPS Geofence Match"),
                     element("div", { className: "flex items-baseline gap-2 mt-1.5" },
                         element("span", { className: "text-2xl font-bold text-emerald-700" },
-                            geofenceMatchPercent,
-                            "%"),
+                            evidenceList.length?geofenceMatchPercent+"%":copy.UNAVAILABLE),
                         element("span", { className: "text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200" },
                             inZoneCount,
                             " / ",
                             evidenceList.length,
                             " In-Zone")),
-                    element("span", { className: "text-xs text-ink-secondary mt-1 block truncate" }, "WGS 84 GPS coordinate verified")),
+                    element("span", { className: "text-xs text-ink-secondary mt-1 block truncate" }, "Based on recorded coordinates")),
                 element("div", { className: "p-2.5 bg-emerald-50 rounded-xl text-emerald-600 border border-emerald-100 shrink-0" },
                     element(CheckCircle2, { className: "w-5 h-5" }))),
             element("div", { className: "bg-white p-4 rounded-xl border border-surface-border shadow-card flex items-start justify-between" },
                 element("div", null,
-                    element("span", { className: "text-[11px] font-bold text-ink-muted uppercase tracking-wider block" }, "Computer Vision"),
+                    element("span", { className: "text-[11px] font-bold text-ink-muted uppercase tracking-wider block" }, "Evidence review"),
                     element("div", { className: "flex items-baseline gap-2 mt-1.5" },
                         element("span", { className: "text-2xl font-bold text-blue-700" },
-                            cvPassPercent,
-                            "%"),
+                            evidenceList.length?cvPassPercent+"%":copy.UNAVAILABLE),
                         element("span", { className: "text-[10px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200" },
                             cvPassCount,
-                            " Depth Audited")),
-                    element("span", { className: "text-xs text-ink-secondary mt-1 block truncate" }, "Automated optical depth check")),
+                            " approved")),
+                    element("span", { className: "text-xs text-ink-secondary mt-1 block truncate" }, "Recorded review outcomes")),
                 element("div", { className: "p-2.5 bg-blue-50 rounded-xl text-blue-600 border border-blue-100 shrink-0" },
                     element(Cpu, { className: "w-5 h-5" }))),
             element("div", { className: "bg-white p-4 rounded-xl border border-surface-border shadow-card flex items-start justify-between" },
@@ -366,7 +370,7 @@ export const EvidencePage = () => {
                 element("div", { className: "absolute bottom-2 inset-x-2.5 bg-slate-950/85 backdrop-blur-xs px-2.5 py-1.5 rounded-lg border border-white/10 text-white flex items-center justify-between text-[10px] font-mono shadow-sm" },
                     element("span", { className: "flex items-center gap-1.5 text-blue-300 font-semibold truncate" },
                         element(MapPin, { className: "w-3 h-3 shrink-0 text-blue-400" }),
-                        item.coordinates.lat != null ? `${item.coordinates.lat.toFixed(4)}° N, ${item.coordinates.lng.toFixed(4)}° E` : 'NO GPS TAG'),
+                        item.coordinates.lat != null && item.coordinates.lng != null ? `${item.coordinates.lat.toFixed(4)}°, ${item.coordinates.lng.toFixed(4)}°` : 'NO GPS TAG'),
                     element("span", { className: "text-slate-300 shrink-0 font-medium text-[9px] bg-white/10 px-1.5 py-0.5 rounded" }, item.gpsAccuracyMeters ? `±${item.gpsAccuracyMeters}m CEP` : 'UNVERIFIED')),
                 element("div", { className: "absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none" },
                     element("span", { className: "px-3.5 py-2 rounded-lg bg-white/95 text-slate-900 font-bold text-xs flex items-center gap-1.5 shadow-lg" },
@@ -490,11 +494,9 @@ export const EvidencePage = () => {
                     element("div", null,
                         element("p", { className: "text-slate-400 font-semibold text-[11px]" }, "GPS Coordinates"),
                         element("p", { className: "font-mono font-bold text-slate-900 mt-0.5" },
-                            activePreview.coordinates.lat,
-                            "\u00B0 N, ",
-                            activePreview.coordinates.lng,
-                            "\u00B0 E")),
-                    element("div", null,
+                            activePreview.coordinates.lat==null||activePreview.coordinates.lng==null?copy.UNAVAILABLE:
+                            [activePreview.coordinates.lat,activePreview.coordinates.lng].join(', '))),
+                element("div", null,
                         element("p", { className: "text-slate-400 font-semibold text-[11px]" }, "Duplicate Status & pHash"),
                         element("p", { className: "font-mono text-slate-800 mt-0.5 flex items-center gap-1" },
                             element(Fingerprint, { className: "w-3.5 h-3.5 text-slate-500" }),
@@ -513,7 +515,7 @@ export const EvidencePage = () => {
                     element("div", { className: "flex items-center justify-between pb-2 border-b border-surface-border" },
                         element("span", { className: "font-bold text-slate-900 flex items-center gap-1.5" },
                             element(Layers, { className: "w-4 h-4 text-blue-600" }),
-                            "Monocular Depth & Disparity Analysis"),
+                            "Inspection findings"),
                         element("span", { className: "font-mono text-[10px] bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded font-bold" }, activePreview.vision?.modelId||'No inference')),
                     element("p", { className: "text-slate-700 font-medium leading-relaxed" }, activePreview.monocularDepthEstimate),
                     element("div", { className: "p-3 bg-white rounded-lg border border-surface-border flex items-center justify-between" },
@@ -535,17 +537,20 @@ export const EvidencePage = () => {
                         element("div", { className: "p-2.5 bg-white rounded-lg border border-surface-border" },
                             element("span", { className: "text-slate-400 block text-[10px] font-semibold uppercase" }, "Authorizing Engineer"),
                             element("strong", { className: "text-slate-800 text-xs" }, activePreview.measurement?.fullName||'Not recorded')))))))),
-        isCaptureModalOpen && (element(Modal, { isOpen: isCaptureModalOpen, onClose: () => setIsCaptureModalOpen(false), title: "Mobile Field Evidence Capture", subtitle: "Contractor execution portal with AI real/fake detection, GPS geofencing & orientation sensors", maxWidth: "lg", footer: element("div", { className: "flex justify-end gap-3 w-full" },
+        isCaptureModalOpen && (element(Modal, { isOpen: isCaptureModalOpen, onClose: () => setIsCaptureModalOpen(false), title: "Mobile Field Evidence Capture", subtitle: "Check the photo, location and assignment before submitting.", maxWidth: "lg", footer: element("div", { className: "flex justify-end gap-3 w-full" },
                 element("button", { type: "button", onClick: () => setIsCaptureModalOpen(false), className: "px-4 py-2 border border-slate-300 text-slate-600 rounded-lg text-xs font-semibold hover:bg-slate-50 transition-colors" }, "Cancel"),
                 element("button", { type: "button", onClick: handleSubmitEvidence, disabled: isSubmitting || !file || !selectedAssignment || gpsData?.preview || !capturedImage || isScanning, className: "px-4 py-2 bg-[#2563EB] text-white rounded-lg text-xs font-semibold hover:bg-[#1B3550] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 shadow-xs transition-colors" }, isSubmitting ? (element("span", null, "Uploading & Verifying...")) : (element(Fragment, null,
                     element(UploadCloud, { className: "w-4 h-4 text-blue-400" }),
-                    element("span", null, "Upload & Verify Evidence"))))) },
-            element("div", { className: "space-y-4 text-xs max-h-[75vh] overflow-y-auto pr-1" },
+                    element("span", null, copy.submit))))) },
+            element("div", { className: "space-y-4 text-xs pr-1" },
+                element("label",null,"Instructions ",element("select",{value:lang,onChange:e=>language(e.target.value)},
+                    element("option",{value:"en"},"English"),element("option",{value:"ta"},"தமிழ்"))),
+                element("p",{lang},copy.guide),
                 element("div", { className: "p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2" },
                     element("div", { className: "flex items-center justify-between" },
                         element("span", { className: "font-semibold text-slate-800 flex items-center gap-1.5 text-xs" },
                             element(Sparkles, { className: "w-3.5 h-3.5 text-blue-600" }),
-                            element("span", null, "Instant Test Presets (Real vs Fake / Duplicate Verification):")),
+                            element("span", null, "Example previews only")),
                         element("span", { className: "text-[10px] text-slate-400" }, "Preview only. Choose a file for upload.")),
                     element("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-2" }, SAMPLE_PRESETS.map((preset) => (element("button", { key: preset.label, type: "button", onClick: () => handleSelectPreset(preset), className: "p-2 text-left bg-white border border-slate-200 hover:border-blue-400 rounded-lg text-[11px] transition-all hover:bg-blue-50/40" },
                         element("span", { className: "font-bold block text-slate-800" }, preset.label),
@@ -553,12 +558,12 @@ export const EvidencePage = () => {
                 element("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" },
                     element("div", null,
                         element("label", { className: "block font-semibold text-slate-800 mb-1" }, "Work Assignment"),
-                        element("select", { value: selectedAssignment, onChange: (e) => setSelectedAssignment(e.target.value), className: "w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 cursor-pointer" },
+                        element("select", { "aria-label":"Work assignment",value: selectedAssignment, onChange: (e) => setSelectedAssignment(e.target.value), className: "w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 cursor-pointer" },
                         element("option",{value:""},"Select assignment"),
                         assignments.map(a=>element("option",{value:a.id,key:a.id},a.assignmentCode+' ('+a.title+')')))),
                     element("div", null,
                         element("label", { className: "block font-semibold text-slate-800 mb-1" }, "Work Stage Category"),
-                        element("select", { value: selectedStage, onChange: (e) => setSelectedStage(e.target.value), className: "w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 cursor-pointer" },
+                        element("select", { "aria-label":"Work stage",value: selectedStage, onChange: (e) => setSelectedStage(e.target.value), className: "w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 cursor-pointer" },
                             element("option", { value: "BEFORE_WORK" }, "BEFORE_WORK (Site Benchmark)"),
                             element("option", { value: "WORK_IN_PROGRESS" }, "WORK_IN_PROGRESS (Active Excavation)"),
                             element("option", { value: "COMPLETION" }, "COMPLETION (Handover Quality)"),
@@ -571,74 +576,22 @@ export const EvidencePage = () => {
                         element("label", { className: "inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer hover:bg-slate-100" },
                             element(Camera, { className: "w-3.5 h-3.5 text-blue-600" }),
                             element("span", null, "Choose Different Photo"),
-                            element("input", { type: "file", accept: "image/*", capture: "environment", className: "hidden", onChange: handleFileCapture })))) : (element("label", { className: "flex flex-col items-center justify-center cursor-pointer py-4" },
+                            element("input", { type: "file", accept: "image/*", capture: "environment", className: "sr-only focus:not-sr-only", onChange: handleFileCapture })))) : (element("label", { className: "flex flex-col items-center justify-center cursor-pointer py-4" },
                         element("div", { className: "w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-2 shadow-xs" },
                             element(Camera, { className: "w-6 h-6" })),
                         element("span", { className: "font-bold text-slate-800 text-sm" }, "Take Photo / Upload Image"),
                         element("span", { className: "text-slate-400 text-[11px] mt-0.5" }, "Supports JPG, PNG, WEBP from mobile camera or desktop"),
-                        element("input", { type: "file", accept: "image/*", capture: "environment", className: "hidden", onChange: handleFileCapture }))))),
-                isScanning && (element("div", { className: "p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-2 text-slate-700 animate-pulse" },
-                    element("div", { className: "flex items-center gap-2 font-bold text-blue-700" },
-                        element(RefreshCw, { className: "w-4 h-4 animate-spin text-blue-600" }),
-                        element("span", null, "InfraPulse AI Real-Time Authenticity Scanner in Progress...")),
-                    element("div", { className: "space-y-1 text-[11px] text-slate-500 pl-6" },
-                        element("p", null, "\u2022 Extracting CMOS sensor optical characteristics & EXIF metadata..."),
-                        element("p", null, "\u2022 Calculating 64-bit block-average perceptual hash (pHash)..."),
-                        element("p", null, "\u2022 Running civil terrain earth-tone spectrum analysis...")))),
-                !isScanning && scanResult && (element("div", { className: `p-4 rounded-xl border text-xs space-y-2.5 transition-all ${scanResult.isAuthentic
-                        ? 'bg-emerald-50/90 border-emerald-300 text-emerald-900'
-                        : 'bg-rose-50/90 border-rose-300 text-rose-900'}` },
-                    element("div", { className: "flex items-center justify-between" },
-                        element("div", { className: "flex items-center gap-2 font-bold text-sm" }, scanResult.isAuthentic ? (element(Fragment, null,
-                            element(ShieldCheck, { className: "w-5 h-5 text-emerald-600 shrink-0" }),
-                            element("span", null, "LOCAL PREVIEW: NO ANOMALIES DETECTED"))) : (element(Fragment, null,
-                            element(ShieldAlert, { className: "w-5 h-5 text-rose-600 shrink-0" }),
-                            element("span", null,
-                                "AI AUTHENTICITY ALERT: ",
-                                scanResult.verdictTitle.toUpperCase())))),
-                        element("span", { className: `px-2 py-0.5 rounded font-mono font-bold text-[10px] ${scanResult.isAuthentic
-                                ? 'bg-emerald-200 text-emerald-900'
-                                : 'bg-rose-200 text-rose-900'}` },
-                            "Confidence: ",
-                            scanResult.confidenceScore,
-                            "%")),
-                    element("div", { className: "space-y-1 text-[11px] pt-1 border-t border-black/10" }, scanResult.reasons.map((r, idx) => (element("div", { key: idx, className: "flex items-start gap-1.5" },
-                        element("span", { className: "font-bold" }, scanResult.isAuthentic ? '✓' : '✗'),
-                        element("span", null, r))))),
-                    element("div", { className: "grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-black/10 text-[10px] font-mono" },
-                        element("div", null,
-                            element("span", { className: "opacity-70 block" }, "SCENE:"),
-                            element("strong", { className: "truncate block" },
-                                scanResult.sceneClassification.slice(0, 18),
-                                "...")),
-                        element("div", null,
-                            element("span", { className: "opacity-70 block" }, "pHash:"),
-                            element("strong", null,
-                                scanResult.perceptualHash.slice(0, 8),
-                                "...")),
-                        element("div", null,
-                            element("span", { className: "opacity-70 block" }, "EARTH TONES:"),
-                            element("strong", null,
-                                scanResult.exifTelemetry.earthToneRatio,
-                                "% Spectrum")),
-                        element("div", null,
-                            element("span", { className: "opacity-70 block" }, "OPTICAL DEPTH:"),
-                            element("strong", null, 'Not measured'))))),
+                        element("input", { type: "file", accept: "image/*", capture: "environment", className: "sr-only focus:not-sr-only", onChange: handleFileCapture }))))),
+                element("p",{role:"status",lang},isScanning?copy.PENDING:copy[scanResult?.verdict||'UNAVAILABLE'],
+                    scanResult?.width?' · '+scanResult.width+' × '+scanResult.height+' px · '+scanResult.perceptualHash:''),
                 element("div", { className: "p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2" },
                     element("div", { className: "flex items-center justify-between" },
                         element("div", { className: "flex items-center gap-1.5" },
                             element(MapPin, { className: "w-4 h-4 text-blue-600" }),
                             element("span", { className: "font-semibold text-slate-800" }, "GPS Geofence Verification")),
                         element("div", { className: "flex items-center gap-1.5" },
-                            element("button", { type: "button", onClick: () => {
-                                    setGpsData({ preview:true, lat: 12.9756, lng: 77.6066, accuracy: 2.8 });
-                                    setGpsStatus('VERIFIED');
-                                }, className: "px-2 py-0.5 text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded hover:bg-emerald-100" }, "Simulate In-Zone"),
-                            element("button", { type: "button", onClick: () => {
-                                    setGpsData({ preview:true, lat: 12.9610, lng: 77.6710, accuracy: 6.8 });
-                                    setGpsStatus('OUT_OF_BOUNDS');
-                                }, className: "px-2 py-0.5 text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 rounded hover:bg-rose-100" }, "Simulate Out-of-Bounds"),
-                            element("button", { type: "button", onClick: handleAcquireGps, disabled: gpsLoading, className: "px-2.5 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-lg text-xs font-semibold hover:bg-blue-100 disabled:opacity-50" }, gpsLoading ? 'Acquiring...' : 'Acquire GPS'))),
+                            element("span",{role:"status",lang},gpsData?'GPS':copy[gpsStatus]),
+                            element("button", { type: "button", onClick: handleAcquireGps, disabled: gpsLoading, className: "px-2.5 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-lg text-xs font-semibold hover:bg-blue-100 disabled:opacity-50" }, gpsLoading ? 'Acquiring...' : copy.gps))),
                     gpsData && (element("div", { className: "grid grid-cols-2 gap-2 text-[11px] pt-1" },
                         element("div", null,
                             element("span", { className: "text-slate-500" }, "Coordinates: "),
@@ -659,15 +612,9 @@ export const EvidencePage = () => {
                         element("div", null,
                             element("p", { className: "font-semibold text-slate-800" }, "Device Sensors & Attestation"),
                             element("p", { className: "text-[10px] text-slate-400" },
-                                "Orientation recorded: \u03B1=",
-                                sensorOrientation?.alpha || 42,
-                                "\u00B0, \u03B2=",
-                                sensorOrientation?.beta || 15,
-                                "\u00B0, \u03B3=",
-                                sensorOrientation?.gamma || -8,
-                                "\u00B0"))),
-                    element("span", { className: "px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-200 text-slate-700" }, "HARDWARE_ATTESTED")),
+                                sensorOrientation?Object.values(sensorOrientation).join('° / ')+'°':copy['DeviceOrientationEvent' in window?'UNAVAILABLE':'UNSUPPORTED']))),
+                    element("span", {className:"font-semibold"}, "Unattested")),
                 element("div", null,
                     element("label", { className: "block font-semibold text-slate-800 mb-1" }, "Field Inspection Notes"),
-                    element("textarea", { value: description, onChange: (e) => setDescription(e.target.value), rows: 2, placeholder: "Enter details on excavation condition, depth markers, barricades...", className: "w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs focus:ring-1 focus:ring-blue-500 outline-none" })))))));
+                    element("textarea", { "aria-label":"Field inspection notes",value: description, onChange: (e) => setDescription(e.target.value), rows: 2, placeholder: "Enter details on excavation condition, depth markers, barricades...", className: "w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs focus:ring-1 focus:ring-blue-500 outline-none" })))))));
 };

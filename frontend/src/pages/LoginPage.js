@@ -6,60 +6,8 @@ import { Lock, Mail, Eye, EyeOff, ArrowRight, AlertCircle, Network, MapPin, Cpu,
 import { BrandLogo } from '../components/common/BrandLogo';
 import { ThemeSwitcher } from '../components/common/ThemeSwitcher';
 
-const DEMO_ROLES = [
-    {
-        id: 'PLATFORM_ADMIN',
-        label: 'Platform Admin',
-        shortTag: 'Full Command',
-        email: 'admin@infrapulse.gov.in',
-        password: window.infraDemo.admin,
-        icon: ShieldCheck,
-        iconTileClass: 'bg-blue-600 text-white',
-        spanClass: 'flex-1 basis-[138px]',
-    },
-    {
-        id: 'PROJECT_MANAGER',
-        label: 'Project Manager',
-        shortTag: 'Corridors & DAG',
-        email: 'pm@infrapulse.gov.in',
-        password: window.infraDemo.other,
-        icon: Building,
-        iconTileClass: 'bg-indigo-600 text-white',
-        spanClass: 'flex-1 basis-[138px]',
-    },
-    {
-        id: 'FINANCE_OFFICER',
-        label: 'Finance Officer',
-        shortTag: 'Milestones & Pay',
-        email: 'finance@infrapulse.gov.in',
-        password: window.infraDemo.other,
-        icon: Landmark,
-        iconTileClass: 'bg-emerald-600 text-white',
-        spanClass: 'flex-1 basis-[138px]',
-    },
-    {
-        id: 'FIELD_ENGINEER',
-        label: 'Field QA Engineer',
-        shortTag: 'Vision & Audit QA',
-        email: 'field@infrapulse.gov.in',
-        password: window.infraDemo.other,
-        icon: ScanEye,
-        iconTileClass: 'bg-sky-600 text-white',
-        spanClass: 'flex-1 basis-[210px]',
-    },
-    {
-        id: 'VENDOR',
-        label: 'Vendor Contractor',
-        shortTag: 'Field Work Orders',
-        email: 'vendor@infrapulse.gov.in',
-        password: window.infraDemo.other,
-        icon: HardHat,
-        iconTileClass: 'bg-amber-500 text-white',
-        spanClass: 'flex-1 basis-[210px]',
-    },
-];
 export const LoginPage = () => {
-    const { login } = authState();
+    const { login, isLoading } = authState();
     const { resolvedTheme } = themeState();
     const navigate = routeNavigate();
     const location = routeLocation();
@@ -69,10 +17,24 @@ export const LoginPage = () => {
     const [loading, setLoading] = localSignal(false);
     const [errorMessage, setErrorMessage] = localSignal(null);
     const [recoveryNotice, setRecoveryNotice] = localSignal(false);
-    const [selectedDemoRole, setSelectedDemoRole] = localSignal(null);
+    const [setup, setSetup] = localSignal('checking');
+    const busy = reference(false);
+    const check = async () => {
+        setSetup('checking');
+        setPassword('');
+        setErrorMessage(null);
+        try {
+            const response = await fetch('/api/health/setup', {cache:'no-store', signal:AbortSignal.timeout(5000)});
+            const info = await response.json();
+            setSetup(response.ok && info.code === 'READY' ? (info.qa === true ? 'QA' : 'ready') :
+                info.code === 'SETUP_REQUIRED' ? 'setup' : 'offline');
+        } catch { setSetup('offline'); }
+    };
+    observe(() => { void check(); }, []);
+    const ready = !isLoading && (setup === 'ready' || setup === 'QA');
     const getRoleLandingRoute = (role) => {
         switch (role) {
-            case 'PLATFORM_ADMIN': return '/overview';
+            case 'PLATFORM_ADMIN': return '/profile';
             case 'PROJECT_MANAGER': return '/overview';
             case 'VENDOR': return '/my-work';
             case 'FIELD_ENGINEER': return '/quality-inspection';
@@ -82,40 +44,30 @@ export const LoginPage = () => {
     };
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (busy.current || !ready) return;
         setErrorMessage(null);
         if (!email.trim() || !password) {
             setErrorMessage('Please provide both your registered email and password.');
             return;
         }
+        busy.current = true;
         setLoading(true);
         try {
             const authenticatedUser = await login({ email, password });
-            const destination = location.state?.from?.pathname ||
+            const destination = authenticatedUser.permissions?.length===1&&authenticatedUser.permissions[0]==='VIEW_AUDIT_TRAIL'?'/operations/assurance':
+                authenticatedUser.permissions?.length===0?'/operations/parties':location.state?.from?.pathname ||
                 getRoleLandingRoute(authenticatedUser.role);
             navigate(destination, { replace: true });
         }
         catch (err) {
-            if (err && typeof err === 'object' && 'response' in err) {
-                const axiosError = err;
-                setErrorMessage(axiosError.response?.data?.message || 'Authentication failed. Please verify credentials.');
-            }
-            else if (err instanceof Error) {
-                setErrorMessage(err.message);
-            }
-            else {
-                setErrorMessage('Authentication service temporarily unavailable. Please retry.');
-            }
+            if ([400,401].includes(err.response?.status)) setErrorMessage('Invalid email or password.');
+            else setSetup('offline');
         }
         finally {
+            setPassword('');
+            busy.current = false;
             setLoading(false);
         }
-    };
-    const handleQuickFill = (role) => {
-        setEmail(role.email);
-        setPassword(role.password);
-        setSelectedDemoRole(role.id);
-        setErrorMessage(null);
-        setRecoveryNotice(false);
     };
     return (element("div", { className: "min-h-screen flex bg-[#F4F6FA] text-slate-900 overflow-hidden" },
         element("div", { className: "hidden lg:flex lg:w-[52%] bg-gradient-to-br from-[#0A1938] via-[#1542B5] to-[#2563EB] flex-col justify-between p-10 xl:p-14 relative overflow-hidden text-white border-r border-blue-800/60" },
@@ -195,7 +147,13 @@ export const LoginPage = () => {
                                     "Operations Gateway"),
                                 element("h2", { className: "text-2xl font-extrabold text-slate-900 tracking-tight" }, "Sign In to InfraPulse"),
                                 element("p", { className: "text-xs text-slate-500 mt-1 leading-relaxed" }, "Enter your departmental or contractor credentials to access infrastructure command workflows."))),
-                        errorMessage && (element("div", { className: "mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5 animate-fadeIn" },
+                        setup === 'QA' && element('strong',{className:'text-amber-800'},'QA environment'),
+                        !ready && element('div',{role:'status',className:'mt-3 text-sm text-slate-700'},
+                            isLoading || setup === 'checking' ? 'Checking sign-in availability...' :
+                            setup === 'setup' ? 'Sign-in unavailable. Ask your operator to check database setup.' :
+                            'Sign-in service unavailable. Check your connection or ask your operator to start the API.',
+                            !isLoading && setup !== 'checking' && element('button',{type:'button',onClick:check,className:'block underline font-bold p-2'},'Retry')),
+                        errorMessage && (element("div", { role:'alert', className: "mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5 animate-fadeIn" },
                             element(AlertCircle, { className: "w-4 h-4 shrink-0 mt-0.5" }),
                             element("div", null,
                                 element("p", { className: "font-semibold" }, "Authentication Denied"),
@@ -206,14 +164,14 @@ export const LoginPage = () => {
                                 element("p", { className: "leading-relaxed" },
                                     "Credential recovery is managed by your departmental ",
                                     element("strong", null, "Platform Administrator"),
-                                    ", or pick any demo role below.")),
+                                    ".")),
                             element("button", { type: "button", onClick: () => setRecoveryNotice(false), className: "text-[11px] font-bold underline shrink-0" }, "Dismiss"))),
                         element("form", { onSubmit: handleSubmit, className: "space-y-4 mt-6" },
                             element("div", null,
                                 element("label", { htmlFor: "email", className: "block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5" }, "Official Email Address"),
                                 element("div", { className: "relative" },
                                     element(Mail, { className: "w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" }),
-                                    element("input", { id: "email", name: "email", type: "email", autoComplete: "username", spellCheck: false, enterKeyHint: "next", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "admin@infrapulse.gov.in", required: true, className: "w-full pl-10 pr-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition-colors font-medium" }))),
+                                    element("input", { id: "email", name: "email", type: "email", autoComplete: "username", spellCheck: false, enterKeyHint: "next", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "name@example.org", required: true, className: "w-full pl-10 pr-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition-colors font-medium" }))),
                             element("div", null,
                                 element("div", { className: "flex items-center justify-between mb-1.5" },
                                     element("label", { htmlFor: "password", className: "block text-[11px] font-bold uppercase tracking-wider text-slate-600" }, "Password"),
@@ -222,28 +180,10 @@ export const LoginPage = () => {
                                     element(Lock, { className: "w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" }),
                                     element("input", { id: "password", name: "password", type: showPassword ? 'text' : 'password', autoComplete: "current-password", enterKeyHint: "done", value: password, onChange: (e) => setPassword(e.target.value), placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", required: true, className: "w-full pl-10 pr-10 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition-colors font-medium" }),
                                     element("button", { type: "button", onClick: () => setShowPassword(!showPassword), className: "absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 rounded-md", "aria-label": showPassword ? 'Hide password' : 'Show password' }, showPassword ? element(EyeOff, { className: "w-4 h-4" }) : element(Eye, { className: "w-4 h-4" })))),
-                            element("button", { type: "submit", disabled: loading, className: "w-full py-3 px-4 bg-gradient-to-r from-[#1D5CE5] via-[#2563EB] to-[#3B82F6] hover:brightness-105 text-white font-bold text-xs rounded-xl transition-all shadow-[0_6px_18px_rgba(37,99,235,0.32)] flex items-center justify-center gap-2 disabled:opacity-50 touch-target active:scale-[0.99]" }, loading ? (element(Fragment, null,
+                            element("button", { type: "submit", disabled: loading || !ready, className: "w-full py-3 px-4 bg-gradient-to-r from-[#1D5CE5] via-[#2563EB] to-[#3B82F6] hover:brightness-105 text-white font-bold text-xs rounded-xl transition-all shadow-[0_6px_18px_rgba(37,99,235,0.32)] flex items-center justify-center gap-2 disabled:opacity-50 touch-target active:scale-[0.99]" }, loading ? (element(Fragment, null,
                                 element("div", { className: "w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" }),
                                 element("span", null, "Verifying Credentials..."))) : (element(Fragment, null,
                                 element("span", null, "Sign In to Platform"),
-                                element(ArrowRight, { className: "w-4 h-4 text-blue-100" }))))),
-                        element("div", { className: "pt-5 mt-6 border-t border-slate-200" },
-                            element("div", { className: "flex items-center justify-between mb-3" },
-                                element("span", { className: "text-[10.5px] font-bold text-slate-500 uppercase tracking-wider" }, "Quick Role Demo Selector"),
-                                element("span", { className: "text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-[#2563EB] border border-blue-200" }, "1-Click Auto-Fill")),
-                            element("div", { className: "flex flex-wrap gap-2" }, DEMO_ROLES.map((role) => {
-                                const RoleIcon = role.icon;
-                                const isPicked = selectedDemoRole === role.id;
-                                return (element("button", { key: role.id, type: "button", onClick: () => handleQuickFill(role), className: `${role.spanClass} px-2.5 py-2 text-left rounded-xl border transition-all group flex items-center gap-2 ${isPicked
-                                        ? 'bg-blue-50/80 border-[#2563EB] ring-2 ring-blue-500/20 shadow-xs'
-                                        : 'bg-slate-50 hover:bg-blue-50/50 border-slate-200 hover:border-blue-300'}` },
-                                    element("span", { className: `w-6 h-6 rounded-lg ${role.iconTileClass} flex items-center justify-center shrink-0 shadow-xs` },
-                                        element(RoleIcon, { className: "w-3.5 h-3.5" })),
-                                    element("div", { className: "min-w-0 flex-1" },
-                                        element("div", { className: "flex items-center justify-between gap-1" },
-                                            element("p", { className: "text-[11px] font-bold text-slate-800 whitespace-nowrap group-hover:text-[#2563EB]" }, role.label),
-                                            isPicked && element(Check, { className: "w-3 h-3 text-[#2563EB] shrink-0" })),
-                                        element("p", { className: "text-[10px] text-slate-500 whitespace-nowrap" }, role.shortTag))));
-                            })))))),
-            element("div", { className: "text-center text-[11px] text-slate-400 relative z-10" }, "Stateless JWT Session \u2022 Encrypted RBAC Portal"))));
+                                element(ArrowRight, { className: "w-4 h-4 text-blue-100" })))))))),
+            element("div", { className: "text-center text-[11px] text-slate-400 relative z-10" }, "Secure Session \u2022 Encrypted RBAC Portal"))));
 };

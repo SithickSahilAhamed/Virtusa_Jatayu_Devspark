@@ -1,0 +1,56 @@
+{
+  "fixture": "S01-v1",
+  "persisted": {
+    "users": [
+      "admin",
+      "officer",
+      "reviewer",
+      "alternate",
+      "disabled",
+      "submitter",
+      "vendorA",
+      "vendorB",
+      "finance"
+    ],
+    "projects": [
+      "s01-shared",
+      "s01-A",
+      "s01-B"
+    ],
+    "vendors": [
+      "s01-vendorA",
+      "s01-vendorB"
+    ],
+    "assignments": [
+      "s01-work-A",
+      "s01-work-B"
+    ],
+    "media": [
+      "s01-media-A",
+      "s01-media-B"
+    ],
+    "sha256": "431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460",
+    "parties": [
+      "authority",
+      "A",
+      "B"
+    ],
+    "zones": [
+      "s01-zone-A",
+      "s01-zone-B"
+    ],
+    "grants": 11,
+    "decisionTasks": [
+      "pending-A",
+      "earlier-B"
+    ],
+    "history": "One initial issue event per grant"
+  },
+  "reservedOnly": [
+    "permit-A",
+    "test-A",
+    "bill-A",
+    "historical-source-A"
+  ],
+  "neutralDocument": "agenda.txt"
+}

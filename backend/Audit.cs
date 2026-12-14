@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 public record ChainReport(string ChainScope, string Status, int TotalEventsChecked, int ValidEventsCount, int InvalidEventsCount, string? LastVerifiedEventCode, string? LastVerifiedEventHash, DateTime VerifiedAt, List<string> Violations);
-public sealed class AuditService(IServiceScopeFactory scopes)
+public sealed class AuditService(InfraDb db,IHttpContextAccessor http)
 {
     static readonly string Genesis = new('0', 64);
 
@@ -28,9 +28,28 @@ public sealed class AuditService(IServiceScopeFactory scopes)
     static bool Equal(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
     public async Task Record(UsersRow actor, AuditEventsRow e, bool rich = true)
     {
-        await using var scope = scopes.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<InfraDb>();
-        await using var tx = await db.Database.BeginTransactionAsync();
+        await using var tx = db.Database.CurrentTransaction==null ? await db.Database.BeginTransactionAsync() : null;
+        var context=http.HttpContext;
+        var grant=context?.Items["mandate"] as AccessGrant;
+        if(grant==null && db.Scoped){
+            var candidates=await ScopePolicy.Live(db,DateTimeOffset.UtcNow)
+                .Where(g=>g.UserId==actor.Id && db.ProjectKeys.Contains(g.ProjectId!) && (e.ProjectId==null || g.ProjectId==e.ProjectId))
+                .Take(2).ToListAsync();
+            if(candidates.Count==1) grant=candidates[0];
+        }
+        e.ProjectId??=grant?.ProjectId;
+        e.VendorId??=db.VendorKey;
+        e.CorrelationId=context?.TraceIdentifier??Guid.NewGuid().ToString();
+        var op=context?.Items["operation"] as string??Guid.NewGuid().ToString();
+        var change=db.ChangeTracker.Entries().FirstOrDefault(x=>x.Metadata.FindProperty("Id")!=null && Equals(x.Property("Id").CurrentValue,e.EntityId));
+        if(change!=null && change.Metadata.FindProperty("ProjectId")!=null)
+            e.ProjectId=change.Property("ProjectId").CurrentValue as string??e.ProjectId;
+        if(change!=null && change.Metadata.FindProperty("VendorId")!=null)
+            e.VendorId=change.Property("VendorId").CurrentValue as string??e.VendorId;
+        if(context!=null) context.Items["recorded"]=true;
+        e.EventPayload=System.Text.Json.JsonSerializer.Serialize(new{version=2,operation=op,party=grant?.PartyId??db.PartyKey,
+            grant=grant?.Id,grantRevision=grant?.Revision,e.ProjectId,e.VendorId,e.CorrelationId,e.BeforeState,e.AfterState,
+            reason=IdentityService.Hash(e.Reason??e.Summary),digest=context?.Items["binding"] as string});
         var head = await db.AuditChainHeads.FromSqlRaw("SELECT * FROM audit_chain_heads WITH (UPDLOCK,HOLDLOCK) WHERE chain_scope='GLOBAL'").SingleAsync();
         e.Id = Guid.NewGuid().ToString();
         e.ActorId = actor.Id;
@@ -52,14 +71,16 @@ public sealed class AuditService(IServiceScopeFactory scopes)
         head.UpdatedAt = e.CreatedAt;
         db.AuditEvents.Add(e);
         await db.SaveChangesAsync();
-        await tx.CommitAsync();
+        if(tx!=null) await tx.CommitAsync();
     }
     public static async Task<ChainReport> Verify(InfraDb db, string scope)
     {
         if (string.IsNullOrWhiteSpace(scope))
             scope = "GLOBAL";
         var time = DateTime.UtcNow;
-        var rows = await db.AuditEvents.AsNoTracking().Where(e => e.ChainScope == scope).OrderBy(e => e.SequenceNumber).ToListAsync();
+        await using var check=db.Database.CurrentTransaction==null?await db.Database.BeginTransactionAsync():null;
+        var head=await db.AuditChainHeads.FromSqlInterpolated($"SELECT * FROM audit_chain_heads WITH (HOLDLOCK) WHERE chain_scope={scope}").SingleOrDefaultAsync();
+        var rows = await db.AuditEvents.IgnoreQueryFilters().AsNoTracking().Where(e => e.ChainScope == scope).OrderBy(e => e.SequenceNumber).ToListAsync();
         int invalid = 0;
         List<string> violations = [];
         for (int i = 0; i < rows.Count; i++)
@@ -81,6 +102,14 @@ public sealed class AuditService(IServiceScopeFactory scopes)
                 invalid++;
                 violations.Add($"Tampered event content detected at event={c.Id} (code={c.EventCode}): calculated hash={hash}, recorded hash={c.EventHash}");
             }
+        }
+        if(head==null || head.LastSequence!=rows.Count || !Equal(head.LastEventHash,rows.LastOrDefault()?.EventHash??Genesis))
+            violations.Add("Chain head mismatch");
+        if(check!=null)await check.CommitAsync();
+        if(db.Scoped){
+            var count=await db.AuditEvents.CountAsync(e=>e.ChainScope==scope);
+            var ok=violations.Count==0;
+            return new(scope,ok?"VALID":"INVALID",count,ok?count:0,ok?0:invalid,null,null,time,ok?[]:["Integrity check failed. Contact the records officer."]);
         }
         return new(scope, invalid > 0 ? "INVALID" : violations.Count > 0 ? "BROKEN_CHAIN" : "VALID", rows.Count, rows.Count - invalid, invalid, rows.LastOrDefault()?.EventCode, rows.LastOrDefault()?.EventHash, time, violations);
     }

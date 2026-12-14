@@ -130,7 +130,7 @@ public class WorkDependencyController(InfraDb db, SchedulingService schedule, Au
     {
         if (d.RequiredPredecessorStatus is not ("DRAFT" or "ASSIGNED" or "ACCEPTED" or "IN_PROGRESS" or "SUBMITTED_FOR_REVIEW" or "COMPLETED" or "REJECTED" or "CANCELLED"))
             throw new ApiFailure("Malformed JSON request payload or unreadable input");
-        await using var tx = await db.Database.BeginTransactionAsync();
+        await using var tx = db.Database.CurrentTransaction == null ? await db.Database.BeginTransactionAsync() : null;
         await db.SaveChangesAsync();
         await audit.Record((await db.Users.FindAsync(Actor))!, new()
         {
@@ -141,7 +141,7 @@ public class WorkDependencyController(InfraDb db, SchedulingService schedule, Au
             Summary = summary,
             Reason = reason
         });
-        await tx.CommitAsync();
+        if(tx!=null) await tx.CommitAsync();
         return Envelope.Ok((await Get(d.Id)).Data, message);
     }
     [HttpPost, Authorize(Policy = "DEPENDENCY_MANAGE")]

@@ -1,0 +1,71 @@
+import {login,request,proof} from './qa.mjs';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+const prefix=process.env.S01_RUN.slice(0,10);
+const officer=await login('officer'), admin=await login('admin'), alternate=await login('alternate');
+const reviewer=async key=>{
+    const id=prefix+key;
+    process.env['S01_'+id]=process.env.S01_reviewer;
+    return login(id);
+};
+const office='officer-MANAGE-shared', adminGrant='admin-ADMIN-';
+const revoke='/v1/delegations/revoke',decision={reviewStatus:'APPROVED',reviewNotes:'QA check'};
+const review=id=>'/v1/evidence/'+id+'/review';
+const revokeBody=id=>({grantId:id,reason:'QA handoff'});
+const scope=async session=>(await request(session,'/v1/delegations')).data;
+const disposition=async id=>(await scope(officer)).tasks.find(t=>t.id===id);
+const submitter=await login('submitter');
+const self=await proof(submitter,'submitter-REVIEW-shared',review('s01-media-A'),decision);
+await request(submitter,review('s01-media-A'),decision,403,self);
+const old=await reviewer('sign'),id=prefix+'sign';
+const report=(await request(old,'/v1/reports/export',{reportType:'WORK_ASSIGNMENT'},201)).data;
+const oldProof=await proof(old,id,review(id),decision);
+await request(old,review(id),{...decision,reviewNotes:'Changed'},403,oldProof);
+await request(old,review(prefix+'race'),decision,403,oldProof);
+await request(old,review(id),decision,409,await proof(old,id,review(id),decision,2));
+const auditReport=(await request(old,'/v1/reports/export',{reportType:'AUDIT_EVENT'},201)).data;
+const body=revokeBody(id);
+const revokeProof=await proof(officer,office,revoke,body);
+await request(officer,revoke,body,200,revokeProof);
+const replay=await request(officer,revoke,body,200,revokeProof);
+assert(replay.data.replayed);
+await request(officer,revoke,{...body,reason:'Changed'},409,revokeProof);
+const lost=await request(old,review(id),decision,403,oldProof);
+assert(lost.message.includes('Your delegation is no longer valid'));
+await request(old,'/v1/reports/jobs/'+report.id+'/download',null,403);
+await request(old,'/v1/reports/'+auditReport.id+'/download',null,403);
+for(const suffix of ['file','preview'])await request(old,'/v1/evidence/s01-media-A/'+suffix,null,403);
+assert.equal((await disposition(id)).grantId,'alternate-REVIEW-shared');
+const next=await proof(alternate,'alternate-REVIEW-shared',review(id),decision,2);
+await request(alternate,review(id),decision,200,next);
+assert((await request(alternate,review(id),decision,200,next)).data.replayed);
+await request(alternate,review(id),decision,403,{...next,'X-Operation-Id':randomUUID()});
+console.log('PASS independent handoff, stale/changed proofs, idempotency, download revocation, self-denial');
+for(const key of ['disable','role']){
+    const session=await reviewer(key),target=prefix+key;
+    const rotated=await request(null,'/auth/refresh',{},200,{cookie:session.cookie});
+    session.token=rotated.data.accessToken;
+    const open=await proof(session,target,review(target),decision);
+    const path='/users/s01-'+target+(key==='disable'?'/status':'/role');
+    const change=key==='disable'?{status:'INACTIVE'}:{role:'VENDOR'};
+    const revision=(await request(admin,'/users/s01-'+target)).data.revision;
+    await request(admin,path,change,200,await proof(admin,adminGrant,path,change,revision,'PATCH'),'PATCH');
+    await request(session,review(target),decision,401,open);
+    await request(null,'/auth/refresh',{},401,{cookie:rotated.cookie});
+}
+const noAlt=revokeBody(prefix+'hold');
+await request(officer,revoke,noAlt,200,await proof(officer,office,revoke,noAlt));
+assert.equal((await disposition(prefix+'hold')).status,'HOLD');
+const race=await reviewer('race'),target=prefix+'race';
+const signHeaders=await proof(race,target,review(target),decision);
+const endHeaders=await proof(officer,office,revoke,revokeBody(target));
+await Promise.all([request(race,review(target),decision,[200,403,409],signHeaders),
+    request(officer,revoke,revokeBody(target),200,endHeaders)]);
+const issued='/v1/delegations';
+const grant={userId:'s01-'+prefix+'sign',projectId:'s01-shared',partyId:'authority',action:'REVIEW',
+    approvalRef:'Synthetic',reason:'Fresh mandate',validFrom:new Date(Date.now()+3600000).toISOString(),
+    validTo:new Date(Date.now()+7200000).toISOString()};
+const pair=await Promise.all([proof(officer,office,issued,grant),proof(officer,office,issued,grant)]);
+const results=await Promise.all(pair.map(headers=>request(officer,issued,grant,[200,409],headers)));
+assert.equal(results.filter(r=>r.status===200).length,1);
+console.log('PASS disabled after refresh, role removal, explicit hold, revoke/sign race and concurrent overlap');

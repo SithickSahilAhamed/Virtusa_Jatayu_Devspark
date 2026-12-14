@@ -28,9 +28,15 @@ export function buildAuth(){
             setPermissions([]);
             setInMemoryToken(null);
         };
+        const changed = e=>{setUser(e.detail.user);setPermissions(e.detail.permissions||[]);};
+        const lost=()=>{setPermissions([]);goToLogin('/profile',{replace:true});};
+        window.addEventListener('auth:delegation-ended',lost);
+        window.addEventListener('auth:updated',changed);
         window.addEventListener('auth:session-expired', handleSessionExpired);
         return () => {
             window.removeEventListener('auth:session-expired', handleSessionExpired);
+            window.removeEventListener('auth:updated',changed);
+            window.removeEventListener('auth:delegation-ended',lost);
         };
     }, [restoreSession]);
     const login = async (credentials) => {
@@ -39,7 +45,7 @@ export function buildAuth(){
             const authData = await authService.login(credentials);
             setUser(authData.user);
             setPermissions(authData.permissions);
-            return authData.user;
+            return {...authData.user,permissions:authData.permissions};
         }
         finally {
             setIsLoading(false);
@@ -58,6 +64,7 @@ export function buildAuth(){
             setPermissions([]);
             setInMemoryToken(null);
             setIsLoading(false);
+            window.location.replace("/login");
         }
     };
     const updateUser=stable((row)=>setUser(row),[]);
@@ -66,8 +73,6 @@ export function buildAuth(){
         await goToLogin('/login',{replace:true,state:{email}});
     };
     const hasPermission = stable((permission) => {
-        if (user?.role === 'PLATFORM_ADMIN')
-            return true;
         return permissions.includes(permission);
     }, [permissions, user?.role]);
     return {

@@ -324,6 +324,7 @@ public sealed class AuditEventsRow
     {
         get; set;
     }
+    [System.Text.Json.Serialization.JsonIgnore]
     public string? EventPayload
     {
         get; set;
@@ -1597,6 +1598,7 @@ public sealed class VendorPerformanceSnapshotsRow
 
 public sealed class AnalyticsReportJobsRow
 {
+    public string? ScopeDigest { get; set; }
     public string Id { get; set; } = null!;
     public string? ReportCode
     {
@@ -2428,7 +2430,7 @@ public sealed class ProjectRiskAlertsRow
     }
 }
 
-public sealed class InfraDb(DbContextOptions<InfraDb> options) : DbContext(options)
+public sealed partial class InfraDb(DbContextOptions<InfraDb> options) : DbContext(options)
 {
     public DbSet<SystemMetadataRow> SystemMetadata => Set<SystemMetadataRow>();
     public DbSet<UsersRow> Users => Set<UsersRow>();
@@ -2496,6 +2498,8 @@ public sealed class InfraDb(DbContextOptions<InfraDb> options) : DbContext(optio
     public DbSet<ProjectRiskAlertsRow> ProjectRiskAlerts => Set<ProjectRiskAlertsRow>();
     protected override void OnModelCreating(ModelBuilder b)
     {
+        AccessModel(b);
+        RecordFilters(b);
         b.Entity<SystemMetadataRow>(e =>
         {
             e.ToTable("system_metadata");

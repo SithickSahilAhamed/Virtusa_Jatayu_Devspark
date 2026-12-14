@@ -12,10 +12,10 @@ async function call(path,body,expected=200,method=body?'POST':'GET',binary=false
  return binary?Buffer.from(await res.arrayBuffer()):(await res.json()).data;
 }
 
-const ai=JSON.parse(fs.readFileSync('vision-result.json')).ai;
+const ai=fs.existsSync('vision-result.json') ? JSON.parse(fs.readFileSync('vision-result.json')).ai : undefined;
 async function login(role='PLATFORM_ADMIN'){
- const data=fs.readFileSync('reference/src/pages/LoginPage.tsx','utf8').split("id: '"+role+"'")[1];
- const [,email,password]=data.match(/email: '([^']+)',\s*password: '([^']+)'/);
+ const email=process.env['QA_'+role+'_EMAIL'], password=process.env['QA_'+role+'_PASSWORD'];
+ if(!email||!password) throw Error('Synthetic QA credentials required');
  token=null;const auth=await call('/auth/login',{email,password});token=auth.accessToken;
  return auth.user;
 }

@@ -36,10 +36,10 @@ public abstract class AnalyticsOps(InfraDb context, AuditService recorder) : Ope
         row.SourceModule = "ANALYTICS_MODULE";
         row.EventCategory = "SYSTEM";
         row.Outcome = "SUCCESS";
-        await using var tx = await db.Database.BeginTransactionAsync();
+        await using var tx = db.Database.CurrentTransaction == null ? await db.Database.BeginTransactionAsync() : null;
         await db.SaveChangesAsync();
         await audit.Record(await Current(), row);
-        await tx.CommitAsync();
+        if(tx!=null) await tx.CommitAsync();
     }
 }
 [Route("api/v1/analytics/dashboard"), Authorize("VIEW_ANALYTICS")]
@@ -106,7 +106,7 @@ public class ProjectAnalyticsController(InfraDb context, AuditService recorder) 
             completionRate = Rate(approvedAssignments, work.Count),
             qualityPassRate = 0m,
             milestoneProgressPercentage = Rate(ms.Count(s => s == "PAID"), ms.Count),
-            totalContractValue = p.Budget,
+            totalContractValue = db.PrivateFunding.Contains(p.Id)?(decimal?)null:p.Budget,
             authorizedPaymentAmount = auth.Sum(a => a.AuthorizedAmount),
             simulatedSettledAmount = auth.Where(a => a.Status == "SETTLED_SIMULATED").Sum(a => a.AuthorizedAmount),
             workTypeDistribution = Distribution(work.Select(a => a.WorkType)),

@@ -54,10 +54,10 @@ public class ProjectController(InfraDb context, AuditService audit) : Operations
             throw new ApiFailure("Cannot assign inactive user as project manager");
         return u;
     }
-    IQueryable<ProjectDto> View(IQueryable<ProjectsRow> q) => q.Select(p => new ProjectDto(p.Id, p.ProjectCode, p.ProjectName, p.Description, p.ProjectType, p.ClientName, p.Region, p.State, p.District, p.PrimaryPincode, p.StartDate, p.TargetEndDate, p.ActualEndDate, p.Budget, p.Status,
+    IQueryable<ProjectDto> View(IQueryable<ProjectsRow> q) => q.Select(p => new ProjectDto(p.Id, p.ProjectCode, p.ProjectName, p.Description, p.ProjectType, p.ClientName, p.Region, p.State, p.District, p.PrimaryPincode, p.StartDate, p.TargetEndDate, p.ActualEndDate, db.PrivateFunding.Contains(p.Id)?null:p.Budget, p.Status,
        db.Users.Where(u => u.Id == p.ProjectManagerId).Select(u => new { u.Id, u.FullName, u.Email, u.Role }).FirstOrDefault(),
        db.Users.Where(u => u.Id == p.CreatedBy).Select(u => new { u.Id, u.FullName, u.Email, u.Role }).FirstOrDefault(), p.CreatedAt, p.UpdatedAt, db.ProjectVendors.Count(v => v.ProjectId == p.Id && v.AssociationStatus == "ACTIVE"), 0.0));
-    public record ProjectDto(string Id, string ProjectCode, string ProjectName, string? Description, string ProjectType, string ClientName, string Region, string State, string District, string PrimaryPincode, DateOnly StartDate, DateOnly TargetEndDate, DateOnly? ActualEndDate, decimal Budget, string Status, object? ProjectManager, object? CreatedBy, DateTimeOffset? CreatedAt, DateTimeOffset? UpdatedAt, int AssociatedVendorsCount, double ProgressPercentage)
+    public record ProjectDto(string Id, string ProjectCode, string ProjectName, string? Description, string ProjectType, string ClientName, string Region, string State, string District, string PrimaryPincode, DateOnly StartDate, DateOnly TargetEndDate, DateOnly? ActualEndDate, decimal? Budget, string Status, object? ProjectManager, object? CreatedBy, DateTimeOffset? CreatedAt, DateTimeOffset? UpdatedAt, int AssociatedVendorsCount, double ProgressPercentage)
     {
         public object? AssociatedVendors
         {
@@ -194,6 +194,8 @@ public class ProjectController(InfraDb context, AuditService audit) : Operations
         var p = await Find(id);
         if (!Manages(p))
             throw new ApiFailure("You do not have permission to update this project", 403);
+        if(await db.Programmes.AnyAsync(f=>f.ProjectId==p.Id) || r.Budget!=p.Budget || r.StartDate!=p.StartDate || r.TargetEndDate!=p.TargetEndDate)
+            throw new ApiFailure("Use the controlled programme for budget or schedule changes.",422);
         Apply(p, r);
         await Save("PROJECT_UPDATED", "PROJECT", p.Id, $"Project {p.ProjectName} updated by {(await Current()).FullName}");
         return Envelope.Ok(await Dto(p.Id), "Project updated successfully");
@@ -204,6 +206,8 @@ public class ProjectController(InfraDb context, AuditService audit) : Operations
         var p = await Find(id);
         if (!Manages(p))
             throw new ApiFailure("You do not have permission to change this project's status", 403);
+        if(r.Status!=p.Status && (r.Status!="ON_HOLD" || await db.Programmes.AnyAsync(f=>f.ProjectId==p.Id)))
+            throw new ApiFailure("Use the sanction, transfer and closure workflow.",422);
         var old = p.Status;
         if (old != r.Status && !(old switch
         {
@@ -223,6 +227,7 @@ public class ProjectController(InfraDb context, AuditService audit) : Operations
     public async Task<Envelope> Reassign(string id, AssignProjectManagerRequest r)
     {
         var p = await Find(id);
+        if(await db.Programmes.AnyAsync(f=>f.ProjectId==p.Id)) throw new ApiFailure("This programme requires controlled reassignment.",422);
         var manager = await Manager(r.ManagerId);
         var old = await db.ProjectManagerAssignments.FirstOrDefaultAsync(a => a.ProjectId == p.Id && a.Active);
         if (old != null)

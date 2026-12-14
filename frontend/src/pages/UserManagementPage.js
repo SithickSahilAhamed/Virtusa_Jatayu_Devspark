@@ -92,7 +92,7 @@ export const UserManagementPage = () => {
         setActionError(null);
         setSubmitting(true);
         try {
-            const updated = await userService.updateUserRole(selectedUser.id, { role: targetRole });
+            const updated = await userService.updateUserRole(selectedUser.id, { role: targetRole }, selectedUser.revision);
             setUsers(users.map((u) => (u.id === updated.id ? updated : u)));
             setEditRoleModalOpen(false);
         }
@@ -110,7 +110,7 @@ export const UserManagementPage = () => {
         setActionError(null);
         setSubmitting(true);
         try {
-            const updated = await userService.updateUserStatus(selectedUser.id, { status: targetStatus });
+            const updated = await userService.updateUserStatus(selectedUser.id, { status: targetStatus }, selectedUser.revision);
             setUsers(users.map((u) => (u.id === updated.id ? updated : u)));
             setStatusModalOpen(false);
         }

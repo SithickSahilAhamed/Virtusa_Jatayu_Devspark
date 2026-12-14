@@ -25,7 +25,8 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "frontend/public"
+                "input": "frontend/public",
+                "ignore": ["**/local.js","**/*.local.js"]
               }
             ],
             "optimization": {

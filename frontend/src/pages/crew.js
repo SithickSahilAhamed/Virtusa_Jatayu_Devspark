@@ -1,0 +1,5 @@
+// Tamil is provisional pending field review.
+export const crew={
+    en:{guide:'Choose your assignment and a clear photo. Allow location access if available. Check the preview before uploading.',PENDING:'Pending server analysis',UNAVAILABLE:'Unavailable',FAILED:'Analysis failed. Try a different photo.',UNSUPPORTED:'Unsupported on this device',DENIED:'Location permission denied. Allow it in device settings to retry.',POSSIBLE_DUPLICATE:'Possible duplicate. Check the photo before submitting.',UNVERIFIED_NO_GPS:'No location recorded',gps:'Acquire GPS',submit:'Upload for review'},
+    ta:{guide:'பணியைத் தேர்ந்தெடுத்து தெளிவான படத்தைச் சேர்க்கவும். முடிந்தால் இருப்பிட அனுமதி வழங்கவும். பதிவேற்றும் முன் படத்தைச் சரிபார்க்கவும்.',PENDING:'பகுப்பாய்வு நிலுவையில் உள்ளது',UNAVAILABLE:'கிடைக்கவில்லை',FAILED:'பகுப்பாய்வு தோல்வியடைந்தது. வேறு படத்தை முயற்சிக்கவும்.',UNSUPPORTED:'இந்தச் சாதனத்தில் ஆதரவு இல்லை',DENIED:'இருப்பிட அனுமதி மறுக்கப்பட்டது. அமைப்புகளில் அனுமதி வழங்கவும்.',POSSIBLE_DUPLICATE:'இதே படம் இருக்கலாம். சரிபார்க்கவும்.',UNVERIFIED_NO_GPS:'இருப்பிடம் பதிவாகவில்லை',gps:'இருப்பிடம் பெறுக',submit:'ஆய்வுக்குப் பதிவேற்றுக'}
+};

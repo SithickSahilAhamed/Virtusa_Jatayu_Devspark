@@ -43,13 +43,13 @@ export const rolePermissionsMap = {
 };
 export const authService = {
     login: async (credentials) => {
-            const response = await backendClient.post('/auth/login', credentials);
+            const response = await backendClient.post('/auth/login', credentials, {timeout:12000});
             const authData = response.data.data;
             setInMemoryToken(authData.accessToken);
             return authData;
     },
     refresh: async () => {
-        const response = await backendClient.post('/auth/refresh');
+        const response = await backendClient.post('/auth/refresh', {}, {timeout:5000});
         const authData = response.data.data;
         setInMemoryToken(authData.accessToken);
         return authData;

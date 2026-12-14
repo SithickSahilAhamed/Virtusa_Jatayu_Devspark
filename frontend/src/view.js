@@ -49,6 +49,10 @@ export const Fragment=Symbol();
 export function element(type,props,...children){
  const p={...props};
  if(children.length)p.children=children.length===1?children[0]:children;
+ if(type==='table'){
+  const label=p['aria-label']||'Data table. Use left and right arrow keys to scroll.';
+  return {type:'div',props:{className:'data-region',role:'region',tabIndex:0,'aria-label':label,key:p.key,children:{type,props:p}}};
+ }
  return {type,props:p};
 }
 const units=new Set(['opacity','flex','flexGrow','flexShrink','order','zIndex','lineHeight','fontWeight','strokeWidth','strokeOpacity','fillOpacity','scale','zoom','gridColumn','gridRow','aspectRatio']);

@@ -22,11 +22,12 @@ const formatLiveTimestamp = (date) => {
 export const TopNavbar = ({ onOpenMobile }) => {
     const location = routeLocation();
     const navigate = routeNavigate();
-    const { user, logout } = authState();
+    const { user, logout, hasPermission } = authState();
+    const showProjects=hasPermission('VIEW_PROJECTS');
     const { resolvedTheme } = themeState();
     const [selectedProjectId,setSelectedProjectId]=localSignal('ALL');
     const [projects,setProjects]=localSignal([]);
-    observe(()=>{let live=true; projectService.getProjects({size:100}).then(r=>{if(live)setProjects(r.content.map(p=>({id:p.id,code:p.projectCode,name:p.projectName,pinCode:p.primaryPincode}))) }).catch(()=>setProjects([]));return ()=>{live=false};},[user?.id]);
+    observe(()=>{if(!showProjects){setProjects([]);return;}let live=true; projectService.getProjects({size:100}).then(r=>{if(live)setProjects(r.content.map(p=>({id:p.id,code:p.projectCode,name:p.projectName,pinCode:p.primaryPincode}))) }).catch(()=>setProjects([]));return ()=>{live=false};},[user?.id,showProjects]);
     const [projectDropdownOpen, setProjectDropdownOpen] = localSignal(false);
     const [notificationOpen, setNotificationOpen] = localSignal(false);
     const [profileDropdownOpen, setProfileDropdownOpen] = localSignal(false);
@@ -36,17 +37,18 @@ export const TopNavbar = ({ onOpenMobile }) => {
     const [matches,setMatches]=localSignal([]);
     observe(()=>{
         let live=true;
+        if(!showProjects){setEvents([]);return;}
         dashboardService.getRecentActivity(selectedProjectId,0,5).then(r=>{if(live)setEvents(r.events)}).catch(()=>setEvents([]));
         return ()=>{live=false};
-    },[user?.id,selectedProjectId,notificationOpen]);
+    },[user?.id,selectedProjectId,notificationOpen,showProjects]);
     observe(()=>{
         let live=true;
         setMatches([]);
-        if(searchModalOpen && searchQuery.trim().length>=2){
+        if(showProjects && searchModalOpen && searchQuery.trim().length>=2){
             const timer=setTimeout(()=>dashboardService.globalSearch(searchQuery.trim()).then(r=>{if(live)setMatches(r.results)}).catch(()=>setMatches([])),220);
             return ()=>{live=false;clearTimeout(timer)};
         }
-    },[searchModalOpen,searchQuery]);
+    },[searchModalOpen,searchQuery,showProjects]);
     const [now, setNow] = localSignal(() => new Date());
     const projectRef = reference(null);
     const notifRef = reference(null);
@@ -117,7 +119,7 @@ export const TopNavbar = ({ onOpenMobile }) => {
         navigate('/login');
     };
     return (element("header", { className: "sticky top-0 z-40 w-full px-3 sm:px-5 lg:px-6 pt-3 bg-[#F4F6FA]/90 backdrop-blur-md" },
-        element("div", { className: "w-full min-h-[76px] bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_rgba(15,23,42,0.06)] px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3 lg:gap-5" },
+        element("div", { className: "w-full min-h-[76px] bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_rgba(15,23,42,0.06)] px-3.5 sm:px-5 py-2 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 lg:gap-5" },
             element("div", { className: "flex items-center gap-2.5 shrink-0" },
                 element("button", { type: "button", onClick: onOpenMobile, className: "p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200/80 lg:hidden transition-colors", "aria-label": "Open navigation menu" },
                     element(Menu, { className: "w-5 h-5" })),

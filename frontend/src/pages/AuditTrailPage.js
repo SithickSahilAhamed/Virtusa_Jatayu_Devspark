@@ -1,3 +1,4 @@
+import {analyticsService} from '../services/analyticsService';
 import {element,Fragment,localSignal,derive,observe,stable,reference,authState,themeState} from "../view";
 
 import { Download, ShieldCheck, ShieldAlert, CheckCircle2, XCircle, AlertTriangle, Search, RefreshCw, Lock, Key, Hash, ChevronRight, Copy, Check, Calendar, FilterX } from "../icons";
@@ -124,30 +125,16 @@ export const AuditTrailPage = () => {
         setPage(0);
     };
     const isFiltered = Boolean(search || category !== 'ALL' || outcome !== 'ALL' || startDate || endDate);
-    const handleExportCsv = () => {
-        if (!events.length)
-            return;
-        const headers = ['Event Code', 'Category', 'Event Type', 'Entity Type', 'Entity ID', 'Actor', 'Outcome', 'Created At', 'Event Hash', 'Previous Hash'];
-        const rows = events.map(e => [
-            `"${e.eventCode}"`,
-            `"${e.eventCategory}"`,
-            `"${e.eventType}"`,
-            `"${e.entityType}"`,
-            `"${e.entityReference || e.entityId}"`,
-            `"${e.actorName || e.actorId || 'SYSTEM'}"`,
-            `"${e.outcome}"`,
-            `"${e.createdAt}"`,
-            `"${e.eventHash || ''}"`,
-            `"${e.previousHash || ''}"`,
-        ]);
-        const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-        const encodedUri = encodeURI(csvContent);
-        const link = document.createElement('a');
-        link.setAttribute('href', encodedUri);
-        link.setAttribute('download', `infrapulse_audit_log_${new Date().toISOString().slice(0, 10)}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+    const handleExportCsv = async () => {
+        try {
+            const job=await analyticsService.exportReport({reportType:'AUDIT_EVENT'});
+            const file=await analyticsService.downloadReportContent(job.id);
+            const link=document.createElement('a');
+            link.href=URL.createObjectURL(file);
+            link.download='scoped-audit.csv';
+            link.click();
+            setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+        }catch(e){window.alert('Export unavailable. Check current access and retry.');}
     };
     const getOutcomeBadge = (out) => {
         switch (out) {
@@ -192,9 +179,9 @@ export const AuditTrailPage = () => {
                 (hasPermission('VERIFY_AUDIT_INTEGRITY') || true) && (element("button", { onClick: handleVerifyChain, disabled: verifyingChain, className: "inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg shadow-sm bg-gradient-to-r from-blue-600 to-emerald-600 text-white hover:from-blue-700 hover:to-emerald-700 transition" },
                     element(ShieldCheck, { className: `w-4 h-4 ${verifyingChain ? 'animate-spin' : ''}` }),
                     verifyingChain ? 'Verifying Chain...' : 'Verify Cryptographic Integrity')),
-                element("button", { onClick: handleExportCsv, className: "inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition" },
+                hasPermission("EXPORT_REPORTS") && element("button", { onClick: handleExportCsv, className: "inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition" },
                     element(Download, { className: "w-4 h-4" }),
-                    " Export CSV")) }),
+                    " Export scoped CSV")) }),
         element("div", { className: "bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-6" },
             element("div", { className: "grid grid-cols-1 md:grid-cols-5 gap-3" },
                 element("div", { className: "relative md:col-span-2" },
@@ -349,7 +336,7 @@ export const AuditTrailPage = () => {
                         element("div", null,
                             element("span", { className: "text-xs font-medium text-slate-400 block" }, "IP & Correlation"),
                             element("span", { className: "font-mono text-xs text-slate-600" },
-                                selectedEvent.clientIp || '127.0.0.1',
+                                selectedEvent.clientIp || 'Unavailable',
                                 " (",
                                 selectedEvent.correlationId || 'N/A',
                                 ")"))),

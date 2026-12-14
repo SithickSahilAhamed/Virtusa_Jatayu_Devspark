@@ -6,6 +6,7 @@ import { PageContainer } from '../components/layout/PageContainer';
 import { PageHeader } from '../components/common/PageHeader';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { Modal } from '../components/common/Modal';
+import {backendClient as api} from '../services/api';
 import { projectService } from '../services/projectService';
 import { workZoneService } from '../services/workZoneService';
 import { workAssignmentService } from '../services/workAssignmentService';
@@ -171,17 +172,40 @@ export const WorkAllocationPage = () => {
         };
         fetchZones();
     }, [formProjectId, formPinCode, projects]);
-    // Compute eligible vendors: active project vendors qualified for selected work type (normalized)
+    // The picker is advisory. The API locks and rechecks eligibility at assignment time.
+    const [qualifications,showQualifications]=localSignal([]);
+    const officer=hasPermission('MANAGE_DELEGATIONS');
+    observe(()=>{
+        let current=true;
+        showQualifications([]);
+        if(!officer||!formProjectId)return;
+        const refresh=async()=>{
+            try {
+                const {data}=await api.get('/v1/parties');
+                if(current)showQualifications(data.data.filter(x=>x.projectId===formProjectId));
+            }catch(e){if(current){showQualifications([]);setFormError(e.message);}}
+        };
+        void refresh();
+        window.addEventListener('focus',refresh);
+        const timer=setInterval(refresh,30000);
+        return ()=>{current=false;clearInterval(timer);window.removeEventListener('focus',refresh);};
+    },[officer,formProjectId,projects]);
     const eligibleVendors = derive(() => {
         const rawList = selectedProjectDetail?.associatedVendors || [];
         const normalizedTarget = formWorkType.toUpperCase().replace(/\s+/g, '_');
         return rawList.filter((pv) => {
-            if (pv.associationStatus !== 'ACTIVE' && pv.status !== 'ACTIVE')
+            if (pv.associationStatus !== 'ACTIVE' || pv.status !== 'ACTIVE')
                 return false;
             const normalizedCats = (pv.serviceCategories || []).map(c => c.toUpperCase().replace(/\s+/g, '_'));
-            return normalizedCats.includes(normalizedTarget);
+            const now=Date.now();
+            return normalizedCats.includes(normalizedTarget) && qualifications.some(q=>
+                q.vendorId===pv.vendorId && q.kind==='PRIME' && q.status==='VERIFIED' &&
+                q.representativeId && q.verifierId && q.representativeId!==q.verifierId &&
+                Date.parse(q.validFrom)<=now && now<Date.parse(q.validTo) &&
+                q.categories.split(',').includes(normalizedTarget) && q.pins.split(',').includes(formPinCode) &&
+                !q.cases.some(c=>!c.closedAt));
         });
-    }, [selectedProjectDetail, formWorkType]);
+    }, [selectedProjectDetail, formWorkType, formPinCode, qualifications]);
     const activeVendors=eligibleVendors;
     // Automatically select first eligible vendor when list changes
     observe(() => {
@@ -386,7 +410,10 @@ export const WorkAllocationPage = () => {
     const selectedZone = matchingZones.find(z => z.id === formZoneId);
     const selectedVendor = activeVendors.find(v => v.vendorId === formVendorId);
     return (element(PageContainer, null,
-        element(PageHeader, { title: "PIN-Code-Based Work Allocation & Assignment Management", subtitle: "Centralized infrastructure package assignment engine with real database persistence, PIN-zone mapping, and vendor qualification validation.", badge: element("span", { className: "px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200 flex items-center gap-1.5" },
+        element('nav',{className:'flex flex-wrap gap-4 text-sm font-semibold underline mb-3'},
+                element('a',{href:'/operations/extents'},'Boundary review'),
+                element('a',{href:'/operations/notices'},'Tender register')),
+            element(PageHeader, { title: "PIN-Code-Based Work Allocation & Assignment Management", subtitle: "Centralized infrastructure package assignment engine with real database persistence, PIN-zone mapping, and vendor qualification validation.", badge: element("span", { className: "px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200 flex items-center gap-1.5" },
                 element("span", { className: "w-2 h-2 rounded-full bg-blue-500 animate-pulse" }),
                 "Stage 05 Live Engine") }),
         successToast && (element("div", { className: "mb-6 p-4 bg-emerald-50 border border-emerald-300 rounded-xl shadow-sm text-emerald-900 flex items-start justify-between gap-3 animate-in fade-in" },
@@ -481,7 +508,7 @@ export const WorkAllocationPage = () => {
                         element("label", { className: "block font-semibold text-ink-primary mb-1" },
                             "Step 5 \u2014 Contracted & Qualified Vendor ",
                             element("span", { className: "text-rose-500" }, "*")),
-                        element("select", { value: formVendorId, onChange: (e) => setFormVendorId(e.target.value), disabled: activeVendors.length === 0 || !canAllocate, className: "w-full px-3 py-2 bg-slate-50 border border-surface-border rounded-lg text-ink-primary focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none cursor-pointer" }, activeVendors.map((v) => (element("option", { key: v.vendorId, value: v.vendorId },
+                        element("select", { "aria-label":"Eligible vendor",value: formVendorId, onChange: (e) => setFormVendorId(e.target.value), disabled: activeVendors.length === 0 || !canAllocate, className: "w-full px-3 py-2 bg-slate-50 border border-surface-border rounded-lg text-ink-primary focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none cursor-pointer" }, activeVendors.map((v) => (element("option", { key: v.vendorId, value: v.vendorId },
                             v.companyName,
                             " (",
                             v.vendorCode,

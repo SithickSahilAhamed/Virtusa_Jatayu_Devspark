@@ -12,12 +12,12 @@ export const userService = {
         const response = await backendClient.post('/users', payload);
         return response.data.data;
     },
-    updateUserStatus: async (id, payload) => {
-        const response = await backendClient.patch(`/users/${id}/status`, payload);
+    updateUserStatus: async (id, payload, revision) => {
+        const response = await backendClient.patch(`/users/${id}/status`, payload, {revision});
         return response.data.data;
     },
-    updateUserRole: async (id, payload) => {
-        const response = await backendClient.patch(`/users/${id}/role`, payload);
+    updateUserRole: async (id, payload, revision) => {
+        const response = await backendClient.patch(`/users/${id}/role`, payload, {revision});
         return response.data.data;
     },
 };
