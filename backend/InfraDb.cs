@@ -20,6 +20,8 @@ public sealed class SystemMetadataRow
 
 public sealed class UsersRow
 {
+    public string? Department { get; set; }
+    public string? DutyStation { get; set; }
     public string Id { get; set; } = null!;
     public string FullName { get; set; } = null!;
     public string Email { get; set; } = null!;
@@ -498,6 +500,8 @@ public sealed class WorkTypeDependenciesRow
 
 public sealed class WorkEvidenceRow
 {
+    [System.Text.Json.Serialization.JsonIgnore] public byte[]? FileContent { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore] public byte[]? PreviewContent { get; set; }
     public string Id { get; set; } = null!;
     public string EvidenceCode { get; set; } = null!;
     public string ProjectId { get; set; } = null!;
@@ -873,6 +877,7 @@ public sealed class QualityAssessmentFindingsRow
 
 public sealed class HumanInspectionReviewsRow
 {
+    public string? ChecklistJson { get; set; }
     public string Id { get; set; } = null!;
     public string ReviewCode { get; set; } = null!;
     public string AssessmentId { get; set; } = null!;
@@ -2051,6 +2056,7 @@ public sealed class ProjectContractsRow
 
 public sealed class ContractDocumentsRow
 {
+    [System.Text.Json.Serialization.JsonIgnore] public byte[]? DocumentContent { get; set; }
     public string Id { get; set; } = null!;
     public string ContractId { get; set; } = null!;
     public string FileName { get; set; } = null!;
@@ -2504,6 +2510,8 @@ public sealed class InfraDb(DbContextOptions<InfraDb> options) : DbContext(optio
         b.Entity<UsersRow>(e =>
         {
             e.ToTable("users");
+            e.Property(x => x.Department).HasColumnName("department").HasMaxLength(255);
+            e.Property(x => x.DutyStation).HasColumnName("duty_station").HasMaxLength(255);
             e.HasKey(x => new { x.Id });
             e.Property(x => x.Id).HasColumnName("id").HasColumnType("nvarchar(36)");
             e.Property(x => x.FullName).HasColumnName("full_name").HasColumnType("nvarchar(255)");
@@ -2812,6 +2820,8 @@ public sealed class InfraDb(DbContextOptions<InfraDb> options) : DbContext(optio
         b.Entity<WorkEvidenceRow>(e =>
         {
             e.ToTable("work_evidence");
+            e.Property(x => x.FileContent).HasColumnName("file_content");
+            e.Property(x => x.PreviewContent).HasColumnName("preview_content");
             e.HasKey(x => new { x.Id });
             e.Property(x => x.Id).HasColumnName("id").HasColumnType("nvarchar(36)");
             e.Property(x => x.EvidenceCode).HasColumnName("evidence_code").HasColumnType("nvarchar(50)");
@@ -2824,7 +2834,7 @@ public sealed class InfraDb(DbContextOptions<InfraDb> options) : DbContext(optio
             e.Property(x => x.OriginalFileName).HasColumnName("original_file_name").HasColumnType("nvarchar(255)");
             e.Property(x => x.StorageKey).HasColumnName("storage_key").HasColumnType("nvarchar(500)");
             e.Property(x => x.PreviewStorageKey).HasColumnName("preview_storage_key").HasColumnType("nvarchar(500)");
-            e.Property(x => x.StorageProvider).HasColumnName("storage_provider").HasColumnType("nvarchar(32)").HasDefaultValueSql("'LOCAL'");
+            e.Property(x => x.StorageProvider).HasColumnName("storage_provider").HasColumnType("nvarchar(32)").HasDefaultValueSql("'SQL_SERVER'");
             e.Property(x => x.MimeType).HasColumnName("mime_type").HasColumnType("nvarchar(100)");
             e.Property(x => x.FileSize).HasColumnName("file_size").HasColumnType("bigint");
             e.Property(x => x.ChecksumSha256).HasColumnName("checksum_sha256").HasColumnType("nvarchar(64)");
@@ -3040,6 +3050,7 @@ public sealed class InfraDb(DbContextOptions<InfraDb> options) : DbContext(optio
         b.Entity<HumanInspectionReviewsRow>(e =>
         {
             e.ToTable("human_inspection_reviews");
+            e.Property(x => x.ChecklistJson).HasColumnName("checklist_json");
             e.HasKey(x => new { x.Id });
             e.Property(x => x.Id).HasColumnName("id").HasColumnType("nvarchar(36)");
             e.Property(x => x.ReviewCode).HasColumnName("review_code").HasColumnType("nvarchar(64)");
@@ -3844,6 +3855,7 @@ public sealed class InfraDb(DbContextOptions<InfraDb> options) : DbContext(optio
         b.Entity<ContractDocumentsRow>(e =>
         {
             e.ToTable("contract_documents");
+            e.Property(x => x.DocumentContent).HasColumnName("document_content");
             e.HasKey(x => new { x.Id });
             e.Property(x => x.Id).HasColumnName("id").HasColumnType("nvarchar(36)");
             e.Property(x => x.ContractId).HasColumnName("contract_id").HasColumnType("nvarchar(36)");

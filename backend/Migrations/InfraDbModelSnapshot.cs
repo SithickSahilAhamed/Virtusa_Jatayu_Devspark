@@ -606,6 +606,10 @@ namespace InfraPulse.Migrations
                         .HasColumnType("nvarchar(36)")
                         .HasColumnName("contract_id");
 
+                    b.Property<byte[]>("DocumentContent")
+                        .HasColumnType("varbinary(max)")
+                        .HasColumnName("document_content");
+
                     b.Property<int?>("ExtractedRequirementsCount")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
@@ -1406,6 +1410,10 @@ namespace InfraPulse.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(36)")
                         .HasColumnName("assignment_id");
+
+                    b.Property<string>("ChecklistJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("checklist_json");
 
                     b.Property<DateTimeOffset?>("CompletedAt")
                         .HasColumnType("datetimeoffset(6)")
@@ -3187,6 +3195,16 @@ namespace InfraPulse.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("SYSDATETIMEOFFSET()");
 
+                    b.Property<string>("Department")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)")
+                        .HasColumnName("department");
+
+                    b.Property<string>("DutyStation")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)")
+                        .HasColumnName("duty_station");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("nvarchar(255)")
@@ -4074,6 +4092,10 @@ namespace InfraPulse.Migrations
                         .HasColumnType("nvarchar(50)")
                         .HasColumnName("evidence_code");
 
+                    b.Property<byte[]>("FileContent")
+                        .HasColumnType("varbinary(max)")
+                        .HasColumnName("file_content");
+
                     b.Property<long>("FileSize")
                         .HasColumnType("bigint")
                         .HasColumnName("file_size");
@@ -4129,6 +4151,10 @@ namespace InfraPulse.Migrations
                         .HasColumnType("nvarchar(64)")
                         .HasColumnName("perceptual_hash");
 
+                    b.Property<byte[]>("PreviewContent")
+                        .HasColumnType("varbinary(max)")
+                        .HasColumnName("preview_content");
+
                     b.Property<string>("PreviewStorageKey")
                         .HasColumnType("nvarchar(500)")
                         .HasColumnName("preview_storage_key");
@@ -4180,7 +4206,7 @@ namespace InfraPulse.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("nvarchar(32)")
                         .HasColumnName("storage_provider")
-                        .HasDefaultValueSql("'LOCAL'");
+                        .HasDefaultValueSql("'SQL_SERVER'");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .ValueGeneratedOnAdd()

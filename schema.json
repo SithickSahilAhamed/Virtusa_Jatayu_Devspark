@@ -1,0 +1,7171 @@
+{
+ "tables": {
+  "system_metadata": {
+   "columns": {
+    "id": [
+     "SERIAL",
+     true,
+     null
+    ],
+    "key": [
+     "VARCHAR(100)",
+     true,
+     null
+    ],
+    "value": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V1__init.sql"
+  },
+  "users": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "full_name": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "email": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "password_hash": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "phone_number": [
+     "VARCHAR(50)",
+     false,
+     null
+    ],
+    "role": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "status": [
+     "VARCHAR(20)",
+     true,
+     "'ACTIVE'"
+    ],
+    "email_verified": [
+     "BOOLEAN",
+     false,
+     "FALSE"
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "last_login_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V2__auth_and_rbac.sql"
+  },
+  "refresh_tokens": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "user_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "token_hash": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "expires_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "revoked_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "device_information": [
+     "VARCHAR(255)",
+     false,
+     null
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V2__auth_and_rbac.sql"
+  },
+  "authentication_audit": {
+   "columns": {
+    "id": [
+     "BIGSERIAL",
+     true,
+     null
+    ],
+    "user_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "email": [
+     "VARCHAR(255)",
+     false,
+     null
+    ],
+    "event_type": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "event_timestamp": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "ip_address": [
+     "VARCHAR(50)",
+     false,
+     null
+    ],
+    "user_agent": [
+     "VARCHAR(255)",
+     false,
+     null
+    ],
+    "outcome": [
+     "VARCHAR(20)",
+     true,
+     null
+    ],
+    "additional_metadata": [
+     "VARCHAR(500)",
+     false,
+     null
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V2__auth_and_rbac.sql"
+  },
+  "projects": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "project_code": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "project_name": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "description": [
+     "TEXT",
+     false,
+     null
+    ],
+    "project_type": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "client_name": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "region": [
+     "VARCHAR(100)",
+     true,
+     null
+    ],
+    "state": [
+     "VARCHAR(100)",
+     true,
+     null
+    ],
+    "district": [
+     "VARCHAR(100)",
+     true,
+     null
+    ],
+    "primary_pincode": [
+     "VARCHAR(20)",
+     true,
+     null
+    ],
+    "start_date": [
+     "DATE",
+     true,
+     null
+    ],
+    "target_end_date": [
+     "DATE",
+     true,
+     null
+    ],
+    "actual_end_date": [
+     "DATE",
+     false,
+     null
+    ],
+    "budget": [
+     "NUMERIC(15, 2)",
+     true,
+     null
+    ],
+    "status": [
+     "VARCHAR(50)",
+     true,
+     "'PLANNED'"
+    ],
+    "project_manager_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "created_by": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V3__projects_and_vendors.sql"
+  },
+  "project_manager_assignments": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "manager_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "assigned_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "assigned_by": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "active": [
+     "BOOLEAN",
+     true,
+     "TRUE"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V3__projects_and_vendors.sql"
+  },
+  "vendors": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "vendor_code": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "company_name": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "contact_person": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "email": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "phone_number": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "alternate_phone": [
+     "VARCHAR(50)",
+     false,
+     null
+    ],
+    "address_line": [
+     "VARCHAR(255)",
+     false,
+     null
+    ],
+    "city": [
+     "VARCHAR(100)",
+     false,
+     null
+    ],
+    "district": [
+     "VARCHAR(100)",
+     false,
+     null
+    ],
+    "state": [
+     "VARCHAR(100)",
+     false,
+     null
+    ],
+    "pincode": [
+     "VARCHAR(20)",
+     true,
+     null
+    ],
+    "gst_number": [
+     "VARCHAR(50)",
+     false,
+     null
+    ],
+    "registration_number": [
+     "VARCHAR(100)",
+     false,
+     null
+    ],
+    "status": [
+     "VARCHAR(50)",
+     true,
+     "'PENDING_VERIFICATION'"
+    ],
+    "user_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "created_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V3__projects_and_vendors.sql"
+  },
+  "vendor_service_categories": {
+   "columns": {
+    "vendor_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "service_category": [
+     "VARCHAR(50)",
+     true,
+     null
+    ]
+   },
+   "keys": [
+    "vendor_id",
+    "service_category"
+   ],
+   "source": "V3__projects_and_vendors.sql"
+  },
+  "project_vendors": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "vendor_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "association_status": [
+     "VARCHAR(50)",
+     true,
+     "'ACTIVE'"
+    ],
+    "associated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "deactivated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "associated_by": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "notes": [
+     "TEXT",
+     false,
+     null
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V3__projects_and_vendors.sql"
+  },
+  "audit_events": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "actor_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "event_type": [
+     "VARCHAR(100)",
+     true,
+     null
+    ],
+    "entity_type": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "entity_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "summary": [
+     "VARCHAR(500)",
+     true,
+     null
+    ],
+    "reason": [
+     "TEXT",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "event_code": [
+     "VARCHAR(64)",
+     false,
+     null
+    ],
+    "actor_role": [
+     "VARCHAR(32)",
+     false,
+     null
+    ],
+    "actor_name": [
+     "VARCHAR(100)",
+     false,
+     null
+    ],
+    "event_category": [
+     "VARCHAR(50)",
+     false,
+     null
+    ],
+    "action": [
+     "VARCHAR(100)",
+     false,
+     null
+    ],
+    "entity_reference": [
+     "VARCHAR(100)",
+     false,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "vendor_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "outcome": [
+     "VARCHAR(32)",
+     false,
+     "'SUCCESS'"
+    ],
+    "correlation_id": [
+     "VARCHAR(64)",
+     false,
+     null
+    ],
+    "source_module": [
+     "VARCHAR(50)",
+     false,
+     null
+    ],
+    "before_state": [
+     "TEXT",
+     false,
+     null
+    ],
+    "after_state": [
+     "TEXT",
+     false,
+     null
+    ],
+    "event_payload": [
+     "TEXT",
+     false,
+     null
+    ],
+    "previous_hash": [
+     "VARCHAR(64)",
+     false,
+     null
+    ],
+    "event_hash": [
+     "VARCHAR(64)",
+     false,
+     null
+    ],
+    "chain_scope": [
+     "VARCHAR(100)",
+     false,
+     "'GLOBAL'"
+    ],
+    "sequence_number": [
+     "BIGINT",
+     false,
+     null
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V3__projects_and_vendors.sql"
+  },
+  "work_zones": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "zone_code": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "zone_name": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "description": [
+     "TEXT",
+     false,
+     null
+    ],
+    "pincode": [
+     "VARCHAR(20)",
+     true,
+     null
+    ],
+    "locality": [
+     "VARCHAR(150)",
+     true,
+     null
+    ],
+    "district": [
+     "VARCHAR(100)",
+     true,
+     null
+    ],
+    "state": [
+     "VARCHAR(100)",
+     true,
+     null
+    ],
+    "center_latitude": [
+     "NUMERIC(10, 6)",
+     false,
+     null
+    ],
+    "center_longitude": [
+     "NUMERIC(10, 6)",
+     false,
+     null
+    ],
+    "status": [
+     "VARCHAR(50)",
+     true,
+     "'AVAILABLE'"
+    ],
+    "created_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "geofence_radius_meters": [
+     "INT",
+     true,
+     "500"
+    ],
+    "boundary_polygon_json": [
+     "TEXT",
+     false,
+     null
+    ],
+    "is_exclusive_lock_enabled": [
+     "BOOLEAN",
+     true,
+     "FALSE"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V4__work_zones_and_assignments.sql"
+  },
+  "work_assignments": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "assignment_code": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "work_zone_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "vendor_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "work_type": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "title": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "description": [
+     "TEXT",
+     false,
+     null
+    ],
+    "planned_start_date": [
+     "DATE",
+     true,
+     null
+    ],
+    "target_end_date": [
+     "DATE",
+     true,
+     null
+    ],
+    "actual_start_date": [
+     "DATE",
+     false,
+     null
+    ],
+    "actual_end_date": [
+     "DATE",
+     false,
+     null
+    ],
+    "priority": [
+     "VARCHAR(32)",
+     true,
+     "'MEDIUM'"
+    ],
+    "status": [
+     "VARCHAR(32)",
+     true,
+     "'ASSIGNED'"
+    ],
+    "instructions": [
+     "TEXT",
+     false,
+     null
+    ],
+    "cancellation_reason": [
+     "TEXT",
+     false,
+     null
+    ],
+    "rejection_reason": [
+     "TEXT",
+     false,
+     null
+    ],
+    "created_by": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "release_status": [
+     "VARCHAR(32)",
+     true,
+     "'PENDING_RELEASE'"
+    ],
+    "released_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "released_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "release_notes": [
+     "TEXT",
+     false,
+     null
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V4__work_zones_and_assignments.sql"
+  },
+  "work_type_dependencies": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "predecessor_work_type": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "successor_work_type": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "required_predecessor_status": [
+     "VARCHAR(32)",
+     true,
+     "'COMPLETED'"
+    ],
+    "requires_release_approval": [
+     "BOOLEAN",
+     true,
+     "TRUE"
+    ],
+    "is_active": [
+     "BOOLEAN",
+     true,
+     "TRUE"
+    ],
+    "priority": [
+     "INT",
+     true,
+     "1"
+    ],
+    "description": [
+     "TEXT",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V5__work_type_dependencies_and_releases.sql"
+  },
+  "work_evidence": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "evidence_code": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "work_zone_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "assignment_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "vendor_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "uploaded_by": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "evidence_category": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "original_file_name": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "storage_key": [
+     "VARCHAR(500)",
+     true,
+     null
+    ],
+    "preview_storage_key": [
+     "VARCHAR(500)",
+     false,
+     null
+    ],
+    "storage_provider": [
+     "VARCHAR(32)",
+     true,
+     "'LOCAL'"
+    ],
+    "mime_type": [
+     "VARCHAR(100)",
+     true,
+     null
+    ],
+    "file_size": [
+     "BIGINT",
+     true,
+     null
+    ],
+    "checksum_sha256": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "image_width": [
+     "INTEGER",
+     false,
+     null
+    ],
+    "image_height": [
+     "INTEGER",
+     false,
+     null
+    ],
+    "capture_timestamp": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "uploaded_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "description": [
+     "TEXT",
+     false,
+     null
+    ],
+    "latitude": [
+     "NUMERIC(10, 6)",
+     false,
+     null
+    ],
+    "longitude": [
+     "NUMERIC(10, 6)",
+     false,
+     null
+    ],
+    "metadata_json": [
+     "TEXT",
+     false,
+     null
+    ],
+    "processing_status": [
+     "VARCHAR(32)",
+     true,
+     "'UPLOADED'"
+    ],
+    "review_status": [
+     "VARCHAR(32)",
+     true,
+     "'NOT_REVIEWED'"
+    ],
+    "review_notes": [
+     "TEXT",
+     false,
+     null
+    ],
+    "reviewed_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "reviewed_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "is_deleted": [
+     "BOOLEAN",
+     true,
+     "FALSE"
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "gps_accuracy_meters": [
+     "NUMERIC(8, 2)",
+     false,
+     null
+    ],
+    "server_receipt_timestamp": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "geofence_status": [
+     "VARCHAR(32)",
+     true,
+     "'UNVERIFIED_NO_GPS'"
+    ],
+    "distance_from_zone_center_meters": [
+     "NUMERIC(10, 2)",
+     false,
+     null
+    ],
+    "perceptual_hash": [
+     "VARCHAR(64)",
+     false,
+     null
+    ],
+    "duplicate_status": [
+     "VARCHAR(32)",
+     true,
+     "'UNIQUE'"
+    ],
+    "duplicate_of_evidence_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "device_orientation_json": [
+     "TEXT",
+     false,
+     null
+    ],
+    "device_integrity_status": [
+     "VARCHAR(32)",
+     true,
+     "'WEB_UNATTESTED'"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V7__photo_evidence_management.sql"
+  },
+  "ai_inferences": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "inference_code": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "evidence_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "assignment_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "model_id": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "model_version": [
+     "VARCHAR(32)",
+     true,
+     null
+    ],
+    "inference_type": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "processing_status": [
+     "VARCHAR(32)",
+     true,
+     null
+    ],
+    "started_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ],
+    "completed_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "processing_duration_ms": [
+     "BIGINT",
+     false,
+     null
+    ],
+    "error_code": [
+     "VARCHAR(64)",
+     false,
+     null
+    ],
+    "error_message": [
+     "TEXT",
+     false,
+     null
+    ],
+    "created_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V8__ai_inference_pipeline.sql"
+  },
+  "ai_detections": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "inference_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "class_id": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "class_label": [
+     "VARCHAR(128)",
+     true,
+     null
+    ],
+    "confidence": [
+     "DOUBLE PRECISION",
+     true,
+     null
+    ],
+    "bounding_box_json": [
+     "TEXT",
+     true,
+     null
+    ],
+    "segmentation_reference": [
+     "VARCHAR(256)",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V8__ai_inference_pipeline.sql"
+  },
+  "ai_image_quality": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "inference_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "resolution_width": [
+     "INT",
+     true,
+     null
+    ],
+    "resolution_height": [
+     "INT",
+     true,
+     null
+    ],
+    "blur_score": [
+     "DOUBLE PRECISION",
+     true,
+     null
+    ],
+    "brightness_score": [
+     "DOUBLE PRECISION",
+     true,
+     null
+    ],
+    "contrast_score": [
+     "DOUBLE PRECISION",
+     true,
+     null
+    ],
+    "quality_status": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "warnings_json": [
+     "TEXT",
+     false,
+     null
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V8__ai_inference_pipeline.sql"
+  },
+  "quality_inspection_templates": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "template_code": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "work_type": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "name": [
+     "VARCHAR(200)",
+     true,
+     null
+    ],
+    "version": [
+     "VARCHAR(32)",
+     true,
+     "'1.0.0'"
+    ],
+    "description": [
+     "TEXT",
+     false,
+     null
+    ],
+    "is_active": [
+     "BOOLEAN",
+     true,
+     "TRUE"
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ],
+    "contract_reference": [
+     "VARCHAR(128)",
+     false,
+     null
+    ],
+    "effective_start_date": [
+     "DATE",
+     false,
+     null
+    ],
+    "effective_end_date": [
+     "DATE",
+     false,
+     null
+    ],
+    "passing_score_threshold": [
+     "NUMERIC(5, 2)",
+     true,
+     "85.00"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V9__quality_inspection_assessment.sql"
+  },
+  "quality_inspection_criteria": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "template_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "criterion_code": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "name": [
+     "VARCHAR(200)",
+     true,
+     null
+    ],
+    "description": [
+     "TEXT",
+     false,
+     null
+    ],
+    "category": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "is_mandatory": [
+     "BOOLEAN",
+     true,
+     "TRUE"
+    ],
+    "severity": [
+     "VARCHAR(32)",
+     true,
+     "'HIGH'"
+    ],
+    "target_detection_class": [
+     "VARCHAR(64)",
+     false,
+     null
+    ],
+    "evaluation_rule_json": [
+     "TEXT",
+     false,
+     null
+    ],
+    "order_index": [
+     "INT",
+     true,
+     "0"
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V9__quality_inspection_assessment.sql"
+  },
+  "quality_assessments": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "assessment_code": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "assignment_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "template_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "template_version": [
+     "VARCHAR(32)",
+     true,
+     null
+    ],
+    "status": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "evidence_completeness_score": [
+     "DOUBLE PRECISION",
+     true,
+     "0.0"
+    ],
+    "total_criteria_evaluated": [
+     "INT",
+     true,
+     "0"
+    ],
+    "passed_criteria_count": [
+     "INT",
+     true,
+     "0"
+    ],
+    "flagged_criteria_count": [
+     "INT",
+     true,
+     "0"
+    ],
+    "failed_criteria_count": [
+     "INT",
+     true,
+     "0"
+    ],
+    "findings_count": [
+     "INT",
+     true,
+     "0"
+    ],
+    "predecessor_assessment_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "revision_number": [
+     "INT",
+     true,
+     "1"
+    ],
+    "evaluation_summary": [
+     "TEXT",
+     false,
+     null
+    ],
+    "created_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V9__quality_inspection_assessment.sql"
+  },
+  "quality_assessment_findings": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "assessment_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "criterion_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "criterion_code": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "criterion_name": [
+     "VARCHAR(200)",
+     true,
+     null
+    ],
+    "severity": [
+     "VARCHAR(32)",
+     true,
+     null
+    ],
+    "outcome": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "title": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "description": [
+     "TEXT",
+     false,
+     null
+    ],
+    "evidence_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "detection_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "technical_notes": [
+     "TEXT",
+     false,
+     null
+    ],
+    "suggested_action": [
+     "TEXT",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V9__quality_inspection_assessment.sql"
+  },
+  "human_inspection_reviews": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "review_code": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "assessment_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "assignment_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "reviewer_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "review_status": [
+     "VARCHAR(64)",
+     true,
+     "'PENDING'"
+    ],
+    "priority": [
+     "VARCHAR(32)",
+     true,
+     "'MEDIUM'"
+    ],
+    "assigned_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "started_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "completed_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V10__human_review_and_corrective_actions.sql"
+  },
+  "human_inspection_decisions": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "review_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "assessment_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "assignment_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "decision_type": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "reviewer_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "reviewer_role": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "reason": [
+     "TEXT",
+     true,
+     null
+    ],
+    "comments": [
+     "TEXT",
+     false,
+     null
+    ],
+    "previous_decision_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "decided_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V10__human_review_and_corrective_actions.sql"
+  },
+  "physical_measurements": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "measurement_code": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "assessment_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "finding_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "measurement_type": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "measured_value": [
+     "DOUBLE PRECISION",
+     true,
+     null
+    ],
+    "unit": [
+     "VARCHAR(32)",
+     true,
+     null
+    ],
+    "measurement_method": [
+     "VARCHAR(128)",
+     false,
+     null
+    ],
+    "instrument_reference": [
+     "VARCHAR(128)",
+     false,
+     null
+    ],
+    "calibration_reference": [
+     "VARCHAR(128)",
+     false,
+     null
+    ],
+    "inspector_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "specification_reference": [
+     "VARCHAR(255)",
+     false,
+     null
+    ],
+    "specification_version": [
+     "VARCHAR(64)",
+     false,
+     null
+    ],
+    "min_acceptable_value": [
+     "DOUBLE PRECISION",
+     false,
+     null
+    ],
+    "max_acceptable_value": [
+     "DOUBLE PRECISION",
+     false,
+     null
+    ],
+    "verification_status": [
+     "VARCHAR(64)",
+     true,
+     "'PENDING'"
+    ],
+    "remarks": [
+     "TEXT",
+     false,
+     null
+    ],
+    "measured_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V10__human_review_and_corrective_actions.sql"
+  },
+  "corrective_actions": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "action_code": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "assessment_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "assignment_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "finding_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "vendor_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "assigned_inspector_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "action_type": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "description": [
+     "TEXT",
+     true,
+     null
+    ],
+    "priority": [
+     "VARCHAR(32)",
+     true,
+     "'MEDIUM'"
+    ],
+    "severity": [
+     "VARCHAR(32)",
+     true,
+     "'HIGH'"
+    ],
+    "status": [
+     "VARCHAR(64)",
+     true,
+     "'OPEN'"
+    ],
+    "due_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "submitted_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "verified_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "closed_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "vendor_notes": [
+     "TEXT",
+     false,
+     null
+    ],
+    "reviewer_remarks": [
+     "TEXT",
+     false,
+     null
+    ],
+    "created_by": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V10__human_review_and_corrective_actions.sql"
+  },
+  "corrective_action_evidence": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "corrective_action_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "evidence_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "submitted_by": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "submission_type": [
+     "VARCHAR(64)",
+     true,
+     "'REWORK_COMPLETION'"
+    ],
+    "submitted_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ],
+    "remarks": [
+     "TEXT",
+     false,
+     null
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V10__human_review_and_corrective_actions.sql"
+  },
+  "inspection_escalations": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "assessment_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "review_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "escalation_reason": [
+     "TEXT",
+     true,
+     null
+    ],
+    "severity": [
+     "VARCHAR(32)",
+     true,
+     "'HIGH'"
+    ],
+    "escalated_by": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "assigned_role": [
+     "VARCHAR(64)",
+     false,
+     null
+    ],
+    "assigned_reviewer_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "status": [
+     "VARCHAR(32)",
+     true,
+     "'OPEN'"
+    ],
+    "resolution_notes": [
+     "TEXT",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ],
+    "resolved_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V10__human_review_and_corrective_actions.sql"
+  },
+  "vendor_agreements": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "agreement_code": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "vendor_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "contract_reference": [
+     "VARCHAR(128)",
+     true,
+     null
+    ],
+    "contract_value": [
+     "NUMERIC(15, 2)",
+     true,
+     null
+    ],
+    "currency": [
+     "VARCHAR(10)",
+     true,
+     "'USD'"
+    ],
+    "payment_terms": [
+     "TEXT",
+     false,
+     null
+    ],
+    "retention_percentage": [
+     "NUMERIC(5, 2)",
+     true,
+     "0.00"
+    ],
+    "tax_percentage": [
+     "NUMERIC(5, 2)",
+     true,
+     "0.00"
+    ],
+    "start_date": [
+     "DATE",
+     true,
+     null
+    ],
+    "end_date": [
+     "DATE",
+     true,
+     null
+    ],
+    "status": [
+     "VARCHAR(32)",
+     true,
+     "'ACTIVE'"
+    ],
+    "current_version": [
+     "INT",
+     true,
+     "1"
+    ],
+    "supporting_document_url": [
+     "TEXT",
+     false,
+     null
+    ],
+    "created_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V11__milestone_management_and_payment_authorization.sql"
+  },
+  "vendor_agreement_versions": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "agreement_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "version_number": [
+     "INT",
+     true,
+     null
+    ],
+    "contract_value": [
+     "NUMERIC(15, 2)",
+     true,
+     null
+    ],
+    "currency": [
+     "VARCHAR(10)",
+     true,
+     null
+    ],
+    "payment_terms": [
+     "TEXT",
+     false,
+     null
+    ],
+    "retention_percentage": [
+     "NUMERIC(5, 2)",
+     true,
+     "0.00"
+    ],
+    "tax_percentage": [
+     "NUMERIC(5, 2)",
+     true,
+     "0.00"
+    ],
+    "commercial_terms_snapshot": [
+     "TEXT",
+     false,
+     null
+    ],
+    "change_reason": [
+     "TEXT",
+     false,
+     null
+    ],
+    "changed_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "approved_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V11__milestone_management_and_payment_authorization.sql"
+  },
+  "project_milestones": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "milestone_code": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "agreement_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "vendor_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "name": [
+     "VARCHAR(128)",
+     true,
+     null
+    ],
+    "description": [
+     "TEXT",
+     false,
+     null
+    ],
+    "sequence_number": [
+     "INT",
+     true,
+     "1"
+    ],
+    "milestone_type": [
+     "VARCHAR(64)",
+     false,
+     null
+    ],
+    "milestone_value": [
+     "NUMERIC(15, 2)",
+     true,
+     null
+    ],
+    "currency": [
+     "VARCHAR(10)",
+     true,
+     "'USD'"
+    ],
+    "percentage_of_contract": [
+     "NUMERIC(5, 2)",
+     false,
+     null
+    ],
+    "planned_start_date": [
+     "DATE",
+     false,
+     null
+    ],
+    "planned_end_date": [
+     "DATE",
+     false,
+     null
+    ],
+    "actual_completion_date": [
+     "DATE",
+     false,
+     null
+    ],
+    "status": [
+     "VARCHAR(64)",
+     true,
+     "'DRAFT'"
+    ],
+    "payment_policy": [
+     "VARCHAR(64)",
+     true,
+     "'SINGLE_PAYMENT'"
+    ],
+    "created_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "approved_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V11__milestone_management_and_payment_authorization.sql"
+  },
+  "milestone_work_assignments": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "milestone_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "assignment_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V11__milestone_management_and_payment_authorization.sql"
+  },
+  "milestone_verifications": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "milestone_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "verification_status": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "eligibility_result": [
+     "BOOLEAN",
+     true,
+     null
+    ],
+    "reason": [
+     "TEXT",
+     false,
+     null
+    ],
+    "blocking_conditions": [
+     "TEXT",
+     false,
+     null
+    ],
+    "verified_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "verified_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V11__milestone_management_and_payment_authorization.sql"
+  },
+  "vendor_payment_requests": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "payment_request_code": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "agreement_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "milestone_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "vendor_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "invoice_number": [
+     "VARCHAR(128)",
+     true,
+     null
+    ],
+    "invoice_date": [
+     "DATE",
+     true,
+     null
+    ],
+    "requested_amount": [
+     "NUMERIC(15, 2)",
+     true,
+     null
+    ],
+    "currency": [
+     "VARCHAR(10)",
+     true,
+     "'USD'"
+    ],
+    "description": [
+     "TEXT",
+     false,
+     null
+    ],
+    "supporting_document_url": [
+     "TEXT",
+     false,
+     null
+    ],
+    "status": [
+     "VARCHAR(64)",
+     true,
+     "'SUBMITTED'"
+    ],
+    "submitted_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ],
+    "finance_reviewer_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "decision_reason": [
+     "TEXT",
+     false,
+     null
+    ],
+    "created_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V11__milestone_management_and_payment_authorization.sql"
+  },
+  "payment_request_documents": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "payment_request_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "document_name": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "evidence_or_document_reference": [
+     "TEXT",
+     true,
+     null
+    ],
+    "document_type": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "uploaded_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "uploaded_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V11__milestone_management_and_payment_authorization.sql"
+  },
+  "invoice_verifications": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "payment_request_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "verified_by": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "verification_status": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "verification_reason": [
+     "TEXT",
+     false,
+     null
+    ],
+    "verified_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V11__milestone_management_and_payment_authorization.sql"
+  },
+  "financial_approval_decisions": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "payment_request_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "reviewer_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "reviewer_role": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "decision_type": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "reason": [
+     "TEXT",
+     true,
+     null
+    ],
+    "comments": [
+     "TEXT",
+     false,
+     null
+    ],
+    "approved_amount": [
+     "NUMERIC(15, 2)",
+     false,
+     null
+    ],
+    "previous_decision_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "decided_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V11__milestone_management_and_payment_authorization.sql"
+  },
+  "payment_authorizations": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "payment_code": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "payment_request_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "milestone_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "vendor_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "authorized_amount": [
+     "NUMERIC(15, 2)",
+     true,
+     null
+    ],
+    "currency": [
+     "VARCHAR(10)",
+     true,
+     "'USD'"
+    ],
+    "authorization_reference": [
+     "VARCHAR(128)",
+     true,
+     null
+    ],
+    "status": [
+     "VARCHAR(64)",
+     true,
+     "'AUTHORIZED'"
+    ],
+    "simulation_disclaimer": [
+     "VARCHAR(255)",
+     true,
+     "'SIMULATED PAYMENT \u2014 NO REAL FUNDS TRANSFERRED'"
+    ],
+    "authorized_by": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "authorized_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ],
+    "settled_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "failure_reason": [
+     "TEXT",
+     false,
+     null
+    ],
+    "idempotency_key": [
+     "VARCHAR(128)",
+     true,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V11__milestone_management_and_payment_authorization.sql"
+  },
+  "financial_transactions": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "payment_authorization_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "transaction_type": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "amount": [
+     "NUMERIC(15, 2)",
+     true,
+     null
+    ],
+    "currency": [
+     "VARCHAR(10)",
+     true,
+     "'USD'"
+    ],
+    "transaction_reference": [
+     "VARCHAR(128)",
+     true,
+     null
+    ],
+    "status": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "description": [
+     "TEXT",
+     false,
+     null
+    ],
+    "simulation_mode": [
+     "BOOLEAN",
+     true,
+     "TRUE"
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V11__milestone_management_and_payment_authorization.sql"
+  },
+  "audit_chain_heads": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "chain_scope": [
+     "VARCHAR(100)",
+     true,
+     null
+    ],
+    "last_sequence": [
+     "BIGINT",
+     true,
+     "0"
+    ],
+    "last_event_hash": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V12__enterprise_audit_and_vendor_analytics.sql"
+  },
+  "vendor_scoring_configurations": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "configuration_name": [
+     "VARCHAR(100)",
+     true,
+     null
+    ],
+    "version": [
+     "INT",
+     true,
+     null
+    ],
+    "quality_weight": [
+     "DECIMAL(5, 2)",
+     true,
+     "30.00"
+    ],
+    "on_time_weight": [
+     "DECIMAL(5, 2)",
+     true,
+     "25.00"
+    ],
+    "evidence_weight": [
+     "DECIMAL(5, 2)",
+     true,
+     "15.00"
+    ],
+    "rework_weight": [
+     "DECIMAL(5, 2)",
+     true,
+     "20.00"
+    ],
+    "completion_weight": [
+     "DECIMAL(5, 2)",
+     true,
+     "10.00"
+    ],
+    "active": [
+     "BOOLEAN",
+     true,
+     "TRUE"
+    ],
+    "created_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V12__enterprise_audit_and_vendor_analytics.sql"
+  },
+  "vendor_performance_snapshots": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "vendor_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "scoring_configuration_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "period_start": [
+     "DATE",
+     false,
+     null
+    ],
+    "period_end": [
+     "DATE",
+     false,
+     null
+    ],
+    "completion_rate": [
+     "DECIMAL(6, 2)",
+     false,
+     null
+    ],
+    "on_time_rate": [
+     "DECIMAL(6, 2)",
+     false,
+     null
+    ],
+    "quality_pass_rate": [
+     "DECIMAL(6, 2)",
+     false,
+     null
+    ],
+    "evidence_compliance_rate": [
+     "DECIMAL(6, 2)",
+     false,
+     null
+    ],
+    "rework_rate": [
+     "DECIMAL(6, 2)",
+     false,
+     null
+    ],
+    "inspection_turnaround_hours": [
+     "DECIMAL(8, 2)",
+     false,
+     null
+    ],
+    "corrective_action_resolution_hours": [
+     "DECIMAL(8, 2)",
+     false,
+     null
+    ],
+    "workload_count": [
+     "INT",
+     false,
+     "0"
+    ],
+    "overall_score": [
+     "DECIMAL(6, 2)",
+     false,
+     null
+    ],
+    "data_sufficiency_status": [
+     "VARCHAR(32)",
+     true,
+     "'SUFFICIENT_DATA'"
+    ],
+    "sample_counts": [
+     "TEXT",
+     false,
+     null
+    ],
+    "calculated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V12__enterprise_audit_and_vendor_analytics.sql"
+  },
+  "analytics_report_jobs": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "report_code": [
+     "VARCHAR(64)",
+     false,
+     null
+    ],
+    "report_type": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "title": [
+     "VARCHAR(200)",
+     true,
+     null
+    ],
+    "requested_by": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "format": [
+     "VARCHAR(16)",
+     true,
+     "'CSV'"
+    ],
+    "status": [
+     "VARCHAR(32)",
+     true,
+     "'COMPLETED'"
+    ],
+    "filter_parameters": [
+     "TEXT",
+     false,
+     null
+    ],
+    "record_count": [
+     "INT",
+     false,
+     "0"
+    ],
+    "output_reference": [
+     "TEXT",
+     false,
+     null
+    ],
+    "error_message": [
+     "TEXT",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "completed_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V12__enterprise_audit_and_vendor_analytics.sql"
+  },
+  "workers": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "worker_code": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "full_name": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "photo_reference": [
+     "VARCHAR(500)",
+     false,
+     null
+    ],
+    "mobile_number": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "email": [
+     "VARCHAR(255)",
+     false,
+     null
+    ],
+    "date_of_birth": [
+     "DATE",
+     false,
+     null
+    ],
+    "current_status": [
+     "VARCHAR(50)",
+     true,
+     "'REGISTERED'"
+    ],
+    "job_role": [
+     "VARCHAR(100)",
+     true,
+     "'GENERAL_WORKER'"
+    ],
+    "skills_experience": [
+     "TEXT",
+     false,
+     null
+    ],
+    "emergency_contact_name": [
+     "VARCHAR(255)",
+     false,
+     null
+    ],
+    "emergency_contact_phone": [
+     "VARCHAR(50)",
+     false,
+     null
+    ],
+    "created_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V14__workertrust_module.sql"
+  },
+  "worker_vendor_associations": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "worker_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "vendor_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "association_status": [
+     "VARCHAR(50)",
+     true,
+     "'ACTIVE'"
+    ],
+    "start_date": [
+     "DATE",
+     true,
+     null
+    ],
+    "end_date": [
+     "DATE",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V14__workertrust_module.sql"
+  },
+  "worker_consents": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "worker_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "consent_type": [
+     "VARCHAR(100)",
+     true,
+     null
+    ],
+    "purpose": [
+     "TEXT",
+     true,
+     null
+    ],
+    "consent_version": [
+     "VARCHAR(50)",
+     true,
+     "'1.0'"
+    ],
+    "granted_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "withdrawn_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "recorded_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V14__workertrust_module.sql"
+  },
+  "worker_documents": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "worker_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "document_type": [
+     "VARCHAR(100)",
+     true,
+     null
+    ],
+    "secure_storage_reference": [
+     "VARCHAR(500)",
+     true,
+     null
+    ],
+    "original_filename": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "content_type": [
+     "VARCHAR(100)",
+     true,
+     null
+    ],
+    "file_size": [
+     "BIGINT",
+     true,
+     null
+    ],
+    "document_status": [
+     "VARCHAR(50)",
+     true,
+     "'PENDING'"
+    ],
+    "review_notes": [
+     "TEXT",
+     false,
+     null
+    ],
+    "uploaded_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "uploaded_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V14__workertrust_module.sql"
+  },
+  "worker_identity_verifications": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "worker_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "verification_method": [
+     "VARCHAR(100)",
+     true,
+     null
+    ],
+    "verification_reference": [
+     "VARCHAR(255)",
+     false,
+     null
+    ],
+    "verification_status": [
+     "VARCHAR(50)",
+     true,
+     "'PENDING'"
+    ],
+    "verified_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "verified_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "review_notes": [
+     "TEXT",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V14__workertrust_module.sql"
+  },
+  "worker_certifications": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "worker_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "certification_type": [
+     "VARCHAR(100)",
+     true,
+     null
+    ],
+    "issuing_authority": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "certificate_number": [
+     "VARCHAR(100)",
+     false,
+     null
+    ],
+    "issue_date": [
+     "DATE",
+     true,
+     null
+    ],
+    "expiry_date": [
+     "DATE",
+     false,
+     null
+    ],
+    "verification_status": [
+     "VARCHAR(50)",
+     true,
+     "'PENDING'"
+    ],
+    "document_reference": [
+     "VARCHAR(500)",
+     false,
+     null
+    ],
+    "verified_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "verified_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V14__workertrust_module.sql"
+  },
+  "worker_approvals": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "worker_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "reviewer_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "decision": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "reason": [
+     "TEXT",
+     true,
+     null
+    ],
+    "decided_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V14__workertrust_module.sql"
+  },
+  "worker_project_assignments": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "worker_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "work_zone_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "vendor_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "start_date": [
+     "DATE",
+     true,
+     null
+    ],
+    "end_date": [
+     "DATE",
+     true,
+     null
+    ],
+    "assignment_status": [
+     "VARCHAR(50)",
+     true,
+     "'ACTIVE'"
+    ],
+    "required_role": [
+     "VARCHAR(100)",
+     false,
+     null
+    ],
+    "assigned_by": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V14__workertrust_module.sql"
+  },
+  "worker_qr_credentials": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "worker_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "token_hash": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "credential_payload": [
+     "TEXT",
+     true,
+     null
+    ],
+    "issued_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "expires_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     null
+    ],
+    "revoked_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "credential_status": [
+     "VARCHAR(50)",
+     true,
+     "'ACTIVE'"
+    ],
+    "issued_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V14__workertrust_module.sql"
+  },
+  "worker_site_access": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "worker_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "work_zone_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "entry_time": [
+     "TIMESTAMP WITH TIME ZONE",
+     true,
+     null
+    ],
+    "exit_time": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "access_status": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "recording_officer_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "blocking_reason": [
+     "VARCHAR(255)",
+     false,
+     null
+    ],
+    "device_reference": [
+     "VARCHAR(100)",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V14__workertrust_module.sql"
+  },
+  "worker_incidents": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "incident_reference": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "work_zone_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "worker_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "incident_type": [
+     "VARCHAR(100)",
+     true,
+     null
+    ],
+    "severity": [
+     "VARCHAR(50)",
+     true,
+     null
+    ],
+    "description": [
+     "TEXT",
+     true,
+     null
+    ],
+    "immediate_action_taken": [
+     "TEXT",
+     false,
+     null
+    ],
+    "incident_status": [
+     "VARCHAR(50)",
+     true,
+     "'REPORTED'"
+    ],
+    "reported_by": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "assigned_investigator_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "resolution": [
+     "TEXT",
+     false,
+     null
+    ],
+    "reported_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "resolved_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V14__workertrust_module.sql"
+  },
+  "worker_access_suspensions": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "worker_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "reason": [
+     "TEXT",
+     true,
+     null
+    ],
+    "imposed_by": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "start_time": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "review_date": [
+     "DATE",
+     false,
+     null
+    ],
+    "end_time": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "suspension_status": [
+     "VARCHAR(50)",
+     true,
+     "'ACTIVE'"
+    ],
+    "resolution_notes": [
+     "TEXT",
+     false,
+     null
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V14__workertrust_module.sql"
+  },
+  "worker_notifications": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "recipient_user_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "notification_type": [
+     "VARCHAR(100)",
+     true,
+     null
+    ],
+    "message": [
+     "TEXT",
+     true,
+     null
+    ],
+    "reference_type": [
+     "VARCHAR(50)",
+     false,
+     null
+    ],
+    "reference_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "read_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V14__workertrust_module.sql"
+  },
+  "project_contracts": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "contract_code": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "title": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "contractor_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "contract_type": [
+     "VARCHAR(64)",
+     true,
+     "'CIVIL_INFRASTRUCTURE'"
+    ],
+    "total_value": [
+     "NUMERIC(15, 2)",
+     true,
+     "0.00"
+    ],
+    "status": [
+     "VARCHAR(32)",
+     true,
+     "'DRAFT'"
+    ],
+    "version_number": [
+     "INT",
+     true,
+     "1"
+    ],
+    "uploaded_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "start_date": [
+     "DATE",
+     false,
+     null
+    ],
+    "end_date": [
+     "DATE",
+     false,
+     null
+    ],
+    "description": [
+     "TEXT",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V15__intelligence_suite.sql"
+  },
+  "contract_documents": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "contract_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "file_name": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "file_type": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "file_size_bytes": [
+     "BIGINT",
+     true,
+     null
+    ],
+    "storage_path": [
+     "VARCHAR(512)",
+     true,
+     null
+    ],
+    "sha256_hash": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "extraction_status": [
+     "VARCHAR(32)",
+     true,
+     "'UPLOADED'"
+    ],
+    "extracted_text_preview": [
+     "TEXT",
+     false,
+     null
+    ],
+    "extracted_requirements_count": [
+     "INT",
+     false,
+     "0"
+    ],
+    "version": [
+     "INT",
+     false,
+     "1"
+    ],
+    "uploaded_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "uploaded_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V15__intelligence_suite.sql"
+  },
+  "contract_requirements": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "requirement_code": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "contract_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "work_package": [
+     "VARCHAR(128)",
+     true,
+     null
+    ],
+    "work_zone_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "title": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "description": [
+     "TEXT",
+     true,
+     null
+    ],
+    "category": [
+     "VARCHAR(64)",
+     true,
+     "'SPECIFICATION'"
+    ],
+    "acceptance_criteria": [
+     "TEXT",
+     true,
+     null
+    ],
+    "measurement_unit": [
+     "VARCHAR(32)",
+     false,
+     null
+    ],
+    "required_value": [
+     "VARCHAR(64)",
+     false,
+     null
+    ],
+    "permitted_tolerance": [
+     "VARCHAR(64)",
+     false,
+     null
+    ],
+    "mandatory": [
+     "BOOLEAN",
+     true,
+     "TRUE"
+    ],
+    "requires_human_inspection": [
+     "BOOLEAN",
+     true,
+     "TRUE"
+    ],
+    "requires_physical_measurement": [
+     "BOOLEAN",
+     true,
+     "FALSE"
+    ],
+    "verification_method": [
+     "VARCHAR(64)",
+     true,
+     "'PHOTO_EVIDENCE'"
+    ],
+    "approval_status": [
+     "VARCHAR(32)",
+     true,
+     "'DRAFT'"
+    ],
+    "approved_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "approved_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "approval_notes": [
+     "TEXT",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V15__intelligence_suite.sql"
+  },
+  "contract_requirement_evidence": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "requirement_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "evidence_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "assignment_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "status": [
+     "VARCHAR(32)",
+     true,
+     "'EVIDENCE_PENDING'"
+    ],
+    "measured_value": [
+     "VARCHAR(64)",
+     false,
+     null
+    ],
+    "measurement_unit": [
+     "VARCHAR(32)",
+     false,
+     null
+    ],
+    "physical_measurement_tool": [
+     "VARCHAR(128)",
+     false,
+     null
+    ],
+    "measurement_notes": [
+     "TEXT",
+     false,
+     null
+    ],
+    "measured_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "measured_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "waiver_reason": [
+     "TEXT",
+     false,
+     null
+    ],
+    "waived_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "verified_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V15__intelligence_suite.sql"
+  },
+  "infrastructure_defects": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "defect_code": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "evidence_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "assignment_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "work_zone_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "vendor_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "category": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "severity": [
+     "VARCHAR(32)",
+     true,
+     "'MEDIUM'"
+    ],
+    "status": [
+     "VARCHAR(32)",
+     true,
+     "'DETECTED'"
+    ],
+    "confidence": [
+     "NUMERIC(5, 4)",
+     false,
+     null
+    ],
+    "bounding_box_json": [
+     "TEXT",
+     false,
+     null
+    ],
+    "model_id": [
+     "VARCHAR(64)",
+     false,
+     null
+    ],
+    "model_version": [
+     "VARCHAR(32)",
+     false,
+     null
+    ],
+    "description": [
+     "TEXT",
+     true,
+     null
+    ],
+    "is_recurring": [
+     "BOOLEAN",
+     true,
+     "FALSE"
+    ],
+    "recurring_cluster_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "recurrence_count": [
+     "INT",
+     false,
+     "0"
+    ],
+    "initial_detected_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "resolved_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "reviewed_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "review_notes": [
+     "TEXT",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "updated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V15__intelligence_suite.sql"
+  },
+  "defect_similarity_candidates": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "defect_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "candidate_defect_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "similarity_score": [
+     "NUMERIC(5, 4)",
+     true,
+     null
+    ],
+    "spatial_distance_meters": [
+     "NUMERIC(10, 2)",
+     false,
+     null
+    ],
+    "temporal_distance_days": [
+     "INT",
+     false,
+     null
+    ],
+    "comparison_basis": [
+     "VARCHAR(128)",
+     true,
+     null
+    ],
+    "human_confirmed": [
+     "BOOLEAN",
+     false,
+     "NULL"
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V15__intelligence_suite.sql"
+  },
+  "defect_history_events": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "defect_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "previous_status": [
+     "VARCHAR(32)",
+     false,
+     null
+    ],
+    "new_status": [
+     "VARCHAR(32)",
+     true,
+     null
+    ],
+    "action_taken": [
+     "VARCHAR(128)",
+     true,
+     null
+    ],
+    "notes": [
+     "TEXT",
+     false,
+     null
+    ],
+    "actor_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "actor_role": [
+     "VARCHAR(32)",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V15__intelligence_suite.sql"
+  },
+  "project_risk_assessments": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "assessment_code": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "work_zone_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "overall_risk_level": [
+     "VARCHAR(32)",
+     true,
+     "'LOW'"
+    ],
+    "schedule_risk_level": [
+     "VARCHAR(32)",
+     true,
+     "'LOW'"
+    ],
+    "vendor_risk_level": [
+     "VARCHAR(32)",
+     true,
+     "'LOW'"
+    ],
+    "quality_risk_level": [
+     "VARCHAR(32)",
+     true,
+     "'LOW'"
+    ],
+    "resource_risk_level": [
+     "VARCHAR(32)",
+     true,
+     "'LOW'"
+    ],
+    "dependency_risk_level": [
+     "VARCHAR(32)",
+     true,
+     "'LOW'"
+    ],
+    "overall_score": [
+     "NUMERIC(5, 2)",
+     true,
+     "0.00"
+    ],
+    "calculation_method": [
+     "VARCHAR(64)",
+     true,
+     "'DETERMINISTIC_RULES_V1'"
+    ],
+    "evaluated_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V15__intelligence_suite.sql"
+  },
+  "project_risk_alerts": {
+   "columns": {
+    "id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "assessment_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "project_id": [
+     "VARCHAR(36)",
+     true,
+     null
+    ],
+    "work_zone_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "vendor_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "work_assignment_id": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "risk_category": [
+     "VARCHAR(64)",
+     true,
+     null
+    ],
+    "risk_level": [
+     "VARCHAR(32)",
+     true,
+     "'MEDIUM'"
+    ],
+    "title": [
+     "VARCHAR(255)",
+     true,
+     null
+    ],
+    "problem_statement": [
+     "TEXT",
+     true,
+     null
+    ],
+    "supporting_evidence_data": [
+     "TEXT",
+     true,
+     null
+    ],
+    "root_cause_reason": [
+     "TEXT",
+     true,
+     null
+    ],
+    "operational_impact": [
+     "TEXT",
+     true,
+     null
+    ],
+    "recommended_action": [
+     "TEXT",
+     true,
+     null
+    ],
+    "missing_data_notes": [
+     "TEXT",
+     false,
+     null
+    ],
+    "alert_status": [
+     "VARCHAR(32)",
+     true,
+     "'ACTIVE'"
+    ],
+    "resolved_by": [
+     "VARCHAR(36)",
+     false,
+     null
+    ],
+    "resolution_notes": [
+     "TEXT",
+     false,
+     null
+    ],
+    "resolved_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     null
+    ],
+    "created_at": [
+     "TIMESTAMP WITH TIME ZONE",
+     false,
+     "CURRENT_TIMESTAMP"
+    ]
+   },
+   "keys": [
+    "id"
+   ],
+   "source": "V15__intelligence_suite.sql"
+  }
+ },
+ "sequences": {
+  "work_assignment_seq": 1001,
+  "work_evidence_seq": 1001,
+  "ai_inference_seq": 1001,
+  "quality_assessment_seq": 1001,
+  "human_review_seq": 1001,
+  "corrective_action_seq": 1001,
+  "measurement_seq": 1001,
+  "agreement_seq": 1001,
+  "milestone_seq": 1001,
+  "payment_request_seq": 1001,
+  "payment_auth_seq": 1001,
+  "financial_txn_seq": 1001,
+  "audit_seq": 1001,
+  "report_seq": 1001,
+  "worker_code_seq": 100001,
+  "worker_incident_seq": 1001,
+  "contract_code_seq": 1001,
+  "requirement_code_seq": 1001,
+  "defect_code_seq": 1001,
+  "risk_assessment_seq": 1001,
+  "risk_alert_seq": 1001
+ },
+ "foreignKeys": [
+  [
+   "refresh_tokens",
+   "user_id",
+   "users",
+   "id",
+   true
+  ],
+  [
+   "projects",
+   "project_manager_id",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "projects",
+   "created_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "project_manager_assignments",
+   "project_id",
+   "projects",
+   "id",
+   true
+  ],
+  [
+   "project_manager_assignments",
+   "manager_id",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "project_manager_assignments",
+   "assigned_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "vendors",
+   "user_id",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "vendors",
+   "created_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "vendor_service_categories",
+   "vendor_id",
+   "vendors",
+   "id",
+   true
+  ],
+  [
+   "project_vendors",
+   "project_id",
+   "projects",
+   "id",
+   true
+  ],
+  [
+   "project_vendors",
+   "vendor_id",
+   "vendors",
+   "id",
+   true
+  ],
+  [
+   "project_vendors",
+   "associated_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "audit_events",
+   "actor_id",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "work_zones",
+   "project_id",
+   "projects",
+   "id",
+   true
+  ],
+  [
+   "work_zones",
+   "created_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "work_assignments",
+   "project_id",
+   "projects",
+   "id",
+   true
+  ],
+  [
+   "work_assignments",
+   "work_zone_id",
+   "work_zones",
+   "id",
+   true
+  ],
+  [
+   "work_assignments",
+   "vendor_id",
+   "vendors",
+   "id",
+   true
+  ],
+  [
+   "work_assignments",
+   "created_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "work_assignments",
+   "released_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "work_type_dependencies",
+   "project_id",
+   "projects",
+   "id",
+   true
+  ],
+  [
+   "work_evidence",
+   "project_id",
+   "projects",
+   "id",
+   true
+  ],
+  [
+   "work_evidence",
+   "work_zone_id",
+   "work_zones",
+   "id",
+   true
+  ],
+  [
+   "work_evidence",
+   "assignment_id",
+   "work_assignments",
+   "id",
+   true
+  ],
+  [
+   "work_evidence",
+   "vendor_id",
+   "vendors",
+   "id",
+   true
+  ],
+  [
+   "work_evidence",
+   "uploaded_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "work_evidence",
+   "reviewed_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "ai_inferences",
+   "evidence_id",
+   "work_evidence",
+   "id",
+   false
+  ],
+  [
+   "ai_inferences",
+   "project_id",
+   "projects",
+   "id",
+   false
+  ],
+  [
+   "ai_inferences",
+   "assignment_id",
+   "work_assignments",
+   "id",
+   false
+  ],
+  [
+   "ai_inferences",
+   "created_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "ai_detections",
+   "inference_id",
+   "ai_inferences",
+   "id",
+   true
+  ],
+  [
+   "ai_image_quality",
+   "inference_id",
+   "ai_inferences",
+   "id",
+   true
+  ],
+  [
+   "quality_inspection_criteria",
+   "template_id",
+   "quality_inspection_templates",
+   "id",
+   true
+  ],
+  [
+   "quality_assessments",
+   "assignment_id",
+   "work_assignments",
+   "id",
+   true
+  ],
+  [
+   "quality_assessments",
+   "template_id",
+   "quality_inspection_templates",
+   "id",
+   false
+  ],
+  [
+   "quality_assessments",
+   "predecessor_assessment_id",
+   "quality_assessments",
+   "id",
+   false
+  ],
+  [
+   "quality_assessments",
+   "created_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "quality_assessment_findings",
+   "assessment_id",
+   "quality_assessments",
+   "id",
+   true
+  ],
+  [
+   "quality_assessment_findings",
+   "criterion_id",
+   "quality_inspection_criteria",
+   "id",
+   false
+  ],
+  [
+   "quality_assessment_findings",
+   "evidence_id",
+   "work_evidence",
+   "id",
+   false
+  ],
+  [
+   "human_inspection_reviews",
+   "assessment_id",
+   "quality_assessments",
+   "id",
+   true
+  ],
+  [
+   "human_inspection_reviews",
+   "assignment_id",
+   "work_assignments",
+   "id",
+   true
+  ],
+  [
+   "human_inspection_reviews",
+   "reviewer_id",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "human_inspection_decisions",
+   "review_id",
+   "human_inspection_reviews",
+   "id",
+   true
+  ],
+  [
+   "human_inspection_decisions",
+   "assessment_id",
+   "quality_assessments",
+   "id",
+   false
+  ],
+  [
+   "human_inspection_decisions",
+   "assignment_id",
+   "work_assignments",
+   "id",
+   false
+  ],
+  [
+   "human_inspection_decisions",
+   "reviewer_id",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "human_inspection_decisions",
+   "previous_decision_id",
+   "human_inspection_decisions",
+   "id",
+   false
+  ],
+  [
+   "physical_measurements",
+   "assessment_id",
+   "quality_assessments",
+   "id",
+   true
+  ],
+  [
+   "physical_measurements",
+   "finding_id",
+   "quality_assessment_findings",
+   "id",
+   false
+  ],
+  [
+   "physical_measurements",
+   "inspector_id",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "corrective_actions",
+   "assessment_id",
+   "quality_assessments",
+   "id",
+   true
+  ],
+  [
+   "corrective_actions",
+   "assignment_id",
+   "work_assignments",
+   "id",
+   true
+  ],
+  [
+   "corrective_actions",
+   "finding_id",
+   "quality_assessment_findings",
+   "id",
+   false
+  ],
+  [
+   "corrective_actions",
+   "vendor_id",
+   "vendors",
+   "id",
+   false
+  ],
+  [
+   "corrective_actions",
+   "assigned_inspector_id",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "corrective_actions",
+   "created_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "corrective_action_evidence",
+   "corrective_action_id",
+   "corrective_actions",
+   "id",
+   true
+  ],
+  [
+   "corrective_action_evidence",
+   "evidence_id",
+   "work_evidence",
+   "id",
+   false
+  ],
+  [
+   "corrective_action_evidence",
+   "submitted_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "inspection_escalations",
+   "assessment_id",
+   "quality_assessments",
+   "id",
+   true
+  ],
+  [
+   "inspection_escalations",
+   "review_id",
+   "human_inspection_reviews",
+   "id",
+   true
+  ],
+  [
+   "inspection_escalations",
+   "escalated_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "inspection_escalations",
+   "assigned_reviewer_id",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "vendor_agreements",
+   "project_id",
+   "projects",
+   "id",
+   true
+  ],
+  [
+   "vendor_agreements",
+   "vendor_id",
+   "vendors",
+   "id",
+   true
+  ],
+  [
+   "vendor_agreements",
+   "created_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "vendor_agreement_versions",
+   "agreement_id",
+   "vendor_agreements",
+   "id",
+   true
+  ],
+  [
+   "vendor_agreement_versions",
+   "changed_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "vendor_agreement_versions",
+   "approved_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "project_milestones",
+   "project_id",
+   "projects",
+   "id",
+   true
+  ],
+  [
+   "project_milestones",
+   "agreement_id",
+   "vendor_agreements",
+   "id",
+   true
+  ],
+  [
+   "project_milestones",
+   "vendor_id",
+   "vendors",
+   "id",
+   true
+  ],
+  [
+   "project_milestones",
+   "created_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "project_milestones",
+   "approved_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "milestone_work_assignments",
+   "milestone_id",
+   "project_milestones",
+   "id",
+   true
+  ],
+  [
+   "milestone_work_assignments",
+   "assignment_id",
+   "work_assignments",
+   "id",
+   true
+  ],
+  [
+   "milestone_verifications",
+   "milestone_id",
+   "project_milestones",
+   "id",
+   true
+  ],
+  [
+   "milestone_verifications",
+   "verified_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "vendor_payment_requests",
+   "project_id",
+   "projects",
+   "id",
+   true
+  ],
+  [
+   "vendor_payment_requests",
+   "agreement_id",
+   "vendor_agreements",
+   "id",
+   true
+  ],
+  [
+   "vendor_payment_requests",
+   "milestone_id",
+   "project_milestones",
+   "id",
+   true
+  ],
+  [
+   "vendor_payment_requests",
+   "vendor_id",
+   "vendors",
+   "id",
+   true
+  ],
+  [
+   "vendor_payment_requests",
+   "finance_reviewer_id",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "vendor_payment_requests",
+   "created_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "payment_request_documents",
+   "payment_request_id",
+   "vendor_payment_requests",
+   "id",
+   true
+  ],
+  [
+   "payment_request_documents",
+   "uploaded_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "invoice_verifications",
+   "payment_request_id",
+   "vendor_payment_requests",
+   "id",
+   true
+  ],
+  [
+   "invoice_verifications",
+   "verified_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "financial_approval_decisions",
+   "payment_request_id",
+   "vendor_payment_requests",
+   "id",
+   true
+  ],
+  [
+   "financial_approval_decisions",
+   "reviewer_id",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "financial_approval_decisions",
+   "previous_decision_id",
+   "financial_approval_decisions",
+   "id",
+   false
+  ],
+  [
+   "payment_authorizations",
+   "payment_request_id",
+   "vendor_payment_requests",
+   "id",
+   false
+  ],
+  [
+   "payment_authorizations",
+   "project_id",
+   "projects",
+   "id",
+   false
+  ],
+  [
+   "payment_authorizations",
+   "milestone_id",
+   "project_milestones",
+   "id",
+   false
+  ],
+  [
+   "payment_authorizations",
+   "vendor_id",
+   "vendors",
+   "id",
+   false
+  ],
+  [
+   "payment_authorizations",
+   "authorized_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "financial_transactions",
+   "payment_authorization_id",
+   "payment_authorizations",
+   "id",
+   true
+  ],
+  [
+   "vendor_scoring_configurations",
+   "created_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "vendor_performance_snapshots",
+   "vendor_id",
+   "vendors",
+   "id",
+   false
+  ],
+  [
+   "vendor_performance_snapshots",
+   "project_id",
+   "projects",
+   "id",
+   false
+  ],
+  [
+   "vendor_performance_snapshots",
+   "scoring_configuration_id",
+   "vendor_scoring_configurations",
+   "id",
+   false
+  ],
+  [
+   "analytics_report_jobs",
+   "requested_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "work_evidence",
+   "duplicate_of_evidence_id",
+   "work_evidence",
+   "id",
+   false
+  ],
+  [
+   "workers",
+   "created_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "worker_vendor_associations",
+   "worker_id",
+   "workers",
+   "id",
+   true
+  ],
+  [
+   "worker_vendor_associations",
+   "vendor_id",
+   "vendors",
+   "id",
+   true
+  ],
+  [
+   "worker_consents",
+   "worker_id",
+   "workers",
+   "id",
+   true
+  ],
+  [
+   "worker_consents",
+   "recorded_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "worker_documents",
+   "worker_id",
+   "workers",
+   "id",
+   true
+  ],
+  [
+   "worker_documents",
+   "uploaded_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "worker_identity_verifications",
+   "worker_id",
+   "workers",
+   "id",
+   true
+  ],
+  [
+   "worker_identity_verifications",
+   "verified_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "worker_certifications",
+   "worker_id",
+   "workers",
+   "id",
+   true
+  ],
+  [
+   "worker_certifications",
+   "verified_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "worker_approvals",
+   "worker_id",
+   "workers",
+   "id",
+   true
+  ],
+  [
+   "worker_approvals",
+   "reviewer_id",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "worker_project_assignments",
+   "worker_id",
+   "workers",
+   "id",
+   true
+  ],
+  [
+   "worker_project_assignments",
+   "project_id",
+   "projects",
+   "id",
+   true
+  ],
+  [
+   "worker_project_assignments",
+   "work_zone_id",
+   "work_zones",
+   "id",
+   true
+  ],
+  [
+   "worker_project_assignments",
+   "vendor_id",
+   "vendors",
+   "id",
+   true
+  ],
+  [
+   "worker_project_assignments",
+   "assigned_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "worker_qr_credentials",
+   "worker_id",
+   "workers",
+   "id",
+   true
+  ],
+  [
+   "worker_qr_credentials",
+   "issued_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "worker_site_access",
+   "worker_id",
+   "workers",
+   "id",
+   true
+  ],
+  [
+   "worker_site_access",
+   "project_id",
+   "projects",
+   "id",
+   false
+  ],
+  [
+   "worker_site_access",
+   "work_zone_id",
+   "work_zones",
+   "id",
+   false
+  ],
+  [
+   "worker_site_access",
+   "recording_officer_id",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "worker_incidents",
+   "project_id",
+   "projects",
+   "id",
+   false
+  ],
+  [
+   "worker_incidents",
+   "work_zone_id",
+   "work_zones",
+   "id",
+   false
+  ],
+  [
+   "worker_incidents",
+   "worker_id",
+   "workers",
+   "id",
+   false
+  ],
+  [
+   "worker_incidents",
+   "reported_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "worker_incidents",
+   "assigned_investigator_id",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "worker_access_suspensions",
+   "worker_id",
+   "workers",
+   "id",
+   true
+  ],
+  [
+   "worker_access_suspensions",
+   "imposed_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "worker_notifications",
+   "recipient_user_id",
+   "users",
+   "id",
+   true
+  ],
+  [
+   "project_contracts",
+   "project_id",
+   "projects",
+   "id",
+   true
+  ],
+  [
+   "project_contracts",
+   "contractor_id",
+   "vendors",
+   "id",
+   false
+  ],
+  [
+   "project_contracts",
+   "uploaded_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "contract_documents",
+   "contract_id",
+   "project_contracts",
+   "id",
+   true
+  ],
+  [
+   "contract_documents",
+   "uploaded_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "contract_requirements",
+   "contract_id",
+   "project_contracts",
+   "id",
+   true
+  ],
+  [
+   "contract_requirements",
+   "project_id",
+   "projects",
+   "id",
+   true
+  ],
+  [
+   "contract_requirements",
+   "work_zone_id",
+   "work_zones",
+   "id",
+   false
+  ],
+  [
+   "contract_requirements",
+   "approved_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "contract_requirement_evidence",
+   "requirement_id",
+   "contract_requirements",
+   "id",
+   true
+  ],
+  [
+   "contract_requirement_evidence",
+   "evidence_id",
+   "work_evidence",
+   "id",
+   false
+  ],
+  [
+   "contract_requirement_evidence",
+   "assignment_id",
+   "work_assignments",
+   "id",
+   false
+  ],
+  [
+   "contract_requirement_evidence",
+   "measured_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "contract_requirement_evidence",
+   "waived_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "infrastructure_defects",
+   "evidence_id",
+   "work_evidence",
+   "id",
+   false
+  ],
+  [
+   "infrastructure_defects",
+   "assignment_id",
+   "work_assignments",
+   "id",
+   false
+  ],
+  [
+   "infrastructure_defects",
+   "project_id",
+   "projects",
+   "id",
+   true
+  ],
+  [
+   "infrastructure_defects",
+   "work_zone_id",
+   "work_zones",
+   "id",
+   false
+  ],
+  [
+   "infrastructure_defects",
+   "vendor_id",
+   "vendors",
+   "id",
+   false
+  ],
+  [
+   "infrastructure_defects",
+   "reviewed_by",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "defect_similarity_candidates",
+   "defect_id",
+   "infrastructure_defects",
+   "id",
+   true
+  ],
+  [
+   "defect_similarity_candidates",
+   "candidate_defect_id",
+   "infrastructure_defects",
+   "id",
+   false
+  ],
+  [
+   "defect_history_events",
+   "defect_id",
+   "infrastructure_defects",
+   "id",
+   true
+  ],
+  [
+   "defect_history_events",
+   "actor_id",
+   "users",
+   "id",
+   false
+  ],
+  [
+   "project_risk_assessments",
+   "project_id",
+   "projects",
+   "id",
+   true
+  ],
+  [
+   "project_risk_assessments",
+   "work_zone_id",
+   "work_zones",
+   "id",
+   false
+  ],
+  [
+   "project_risk_alerts",
+   "assessment_id",
+   "project_risk_assessments",
+   "id",
+   true
+  ],
+  [
+   "project_risk_alerts",
+   "project_id",
+   "projects",
+   "id",
+   true
+  ],
+  [
+   "project_risk_alerts",
+   "work_zone_id",
+   "work_zones",
+   "id",
+   false
+  ],
+  [
+   "project_risk_alerts",
+   "vendor_id",
+   "vendors",
+   "id",
+   false
+  ],
+  [
+   "project_risk_alerts",
+   "work_assignment_id",
+   "work_assignments",
+   "id",
+   false
+  ],
+  [
+   "project_risk_alerts",
+   "resolved_by",
+   "users",
+   "id",
+   false
+  ]
+ ],
+ "indexes": [
+  [
+   "idx_users_email",
+   "users",
+   "email"
+  ],
+  [
+   "idx_users_role",
+   "users",
+   "role"
+  ],
+  [
+   "idx_users_status",
+   "users",
+   "status"
+  ],
+  [
+   "idx_refresh_tokens_user_id",
+   "refresh_tokens",
+   "user_id"
+  ],
+  [
+   "idx_refresh_tokens_token_hash",
+   "refresh_tokens",
+   "token_hash"
+  ],
+  [
+   "idx_auth_audit_user_id",
+   "authentication_audit",
+   "user_id"
+  ],
+  [
+   "idx_auth_audit_timestamp",
+   "authentication_audit",
+   "event_timestamp"
+  ],
+  [
+   "idx_auth_audit_event_type",
+   "authentication_audit",
+   "event_type"
+  ],
+  [
+   "idx_projects_code",
+   "projects",
+   "project_code"
+  ],
+  [
+   "idx_projects_status",
+   "projects",
+   "status"
+  ],
+  [
+   "idx_projects_pm",
+   "projects",
+   "project_manager_id"
+  ],
+  [
+   "idx_projects_pincode",
+   "projects",
+   "primary_pincode"
+  ],
+  [
+   "idx_projects_region",
+   "projects",
+   "region"
+  ],
+  [
+   "idx_projects_created_by",
+   "projects",
+   "created_by"
+  ],
+  [
+   "idx_pm_assignments_project",
+   "project_manager_assignments",
+   "project_id"
+  ],
+  [
+   "idx_pm_assignments_manager",
+   "project_manager_assignments",
+   "manager_id"
+  ],
+  [
+   "idx_vendors_code",
+   "vendors",
+   "vendor_code"
+  ],
+  [
+   "idx_vendors_status",
+   "vendors",
+   "status"
+  ],
+  [
+   "idx_vendors_email",
+   "vendors",
+   "email"
+  ],
+  [
+   "idx_vendors_pincode",
+   "vendors",
+   "pincode"
+  ],
+  [
+   "idx_vendors_user_id",
+   "vendors",
+   "user_id"
+  ],
+  [
+   "idx_vendor_services_cat",
+   "vendor_service_categories",
+   "service_category"
+  ],
+  [
+   "idx_project_vendors_proj",
+   "project_vendors",
+   "project_id"
+  ],
+  [
+   "idx_project_vendors_vnd",
+   "project_vendors",
+   "vendor_id"
+  ],
+  [
+   "idx_project_vendors_status",
+   "project_vendors",
+   "association_status"
+  ],
+  [
+   "idx_audit_events_entity",
+   "audit_events",
+   "entity_type, entity_id"
+  ],
+  [
+   "idx_audit_events_actor",
+   "audit_events",
+   "actor_id"
+  ],
+  [
+   "idx_audit_events_created_at",
+   "audit_events",
+   "created_at"
+  ],
+  [
+   "idx_work_zones_project",
+   "work_zones",
+   "project_id"
+  ],
+  [
+   "idx_work_zones_pincode",
+   "work_zones",
+   "pincode"
+  ],
+  [
+   "idx_work_zones_code",
+   "work_zones",
+   "zone_code"
+  ],
+  [
+   "idx_work_zones_status",
+   "work_zones",
+   "status"
+  ],
+  [
+   "idx_work_zones_locality",
+   "work_zones",
+   "locality"
+  ],
+  [
+   "idx_assignments_project",
+   "work_assignments",
+   "project_id"
+  ],
+  [
+   "idx_assignments_zone",
+   "work_assignments",
+   "work_zone_id"
+  ],
+  [
+   "idx_assignments_vendor",
+   "work_assignments",
+   "vendor_id"
+  ],
+  [
+   "idx_assignments_code",
+   "work_assignments",
+   "assignment_code"
+  ],
+  [
+   "idx_assignments_status",
+   "work_assignments",
+   "status"
+  ],
+  [
+   "idx_assignments_priority",
+   "work_assignments",
+   "priority"
+  ],
+  [
+   "idx_assignments_work_type",
+   "work_assignments",
+   "work_type"
+  ],
+  [
+   "idx_assignments_dates",
+   "work_assignments",
+   "planned_start_date, target_end_date"
+  ],
+  [
+   "idx_assignments_release_status",
+   "work_assignments",
+   "release_status"
+  ],
+  [
+   "idx_wtd_successor",
+   "work_type_dependencies",
+   "successor_work_type"
+  ],
+  [
+   "idx_wtd_predecessor",
+   "work_type_dependencies",
+   "predecessor_work_type"
+  ],
+  [
+   "idx_wtd_project",
+   "work_type_dependencies",
+   "project_id"
+  ],
+  [
+   "idx_wtd_active",
+   "work_type_dependencies",
+   "is_active"
+  ],
+  [
+   "idx_assignments_proj_status",
+   "work_assignments",
+   "project_id, status"
+  ],
+  [
+   "idx_assignments_proj_zone",
+   "work_assignments",
+   "project_id, work_zone_id"
+  ],
+  [
+   "idx_assignments_vend_status",
+   "work_assignments",
+   "vendor_id, status"
+  ],
+  [
+   "idx_audit_events_created_desc",
+   "audit_events",
+   "created_at DESC"
+  ],
+  [
+   "idx_audit_events_entity_lookup",
+   "audit_events",
+   "entity_type, entity_id, created_at DESC"
+  ],
+  [
+   "idx_evidence_assignment",
+   "work_evidence",
+   "assignment_id"
+  ],
+  [
+   "idx_evidence_project",
+   "work_evidence",
+   "project_id"
+  ],
+  [
+   "idx_evidence_work_zone",
+   "work_evidence",
+   "work_zone_id"
+  ],
+  [
+   "idx_evidence_vendor",
+   "work_evidence",
+   "vendor_id"
+  ],
+  [
+   "idx_evidence_uploader",
+   "work_evidence",
+   "uploaded_by"
+  ],
+  [
+   "idx_evidence_category",
+   "work_evidence",
+   "evidence_category"
+  ],
+  [
+   "idx_evidence_code",
+   "work_evidence",
+   "evidence_code"
+  ],
+  [
+   "idx_evidence_uploaded_at",
+   "work_evidence",
+   "uploaded_at"
+  ],
+  [
+   "idx_evidence_processing_status",
+   "work_evidence",
+   "processing_status"
+  ],
+  [
+   "idx_evidence_review_status",
+   "work_evidence",
+   "review_status"
+  ],
+  [
+   "idx_evidence_is_deleted",
+   "work_evidence",
+   "is_deleted"
+  ],
+  [
+   "idx_ai_inferences_evidence_id",
+   "ai_inferences",
+   "evidence_id"
+  ],
+  [
+   "idx_ai_inferences_assignment_id",
+   "ai_inferences",
+   "assignment_id"
+  ],
+  [
+   "idx_ai_inferences_project_id",
+   "ai_inferences",
+   "project_id"
+  ],
+  [
+   "idx_ai_inferences_status",
+   "ai_inferences",
+   "processing_status"
+  ],
+  [
+   "idx_ai_detections_inference_id",
+   "ai_detections",
+   "inference_id"
+  ],
+  [
+   "idx_ai_detections_class_id",
+   "ai_detections",
+   "class_id"
+  ],
+  [
+   "idx_ai_quality_inference_id",
+   "ai_image_quality",
+   "inference_id"
+  ],
+  [
+   "idx_qit_work_type",
+   "quality_inspection_templates",
+   "work_type"
+  ],
+  [
+   "idx_qic_template",
+   "quality_inspection_criteria",
+   "template_id"
+  ],
+  [
+   "idx_qic_category",
+   "quality_inspection_criteria",
+   "category"
+  ],
+  [
+   "idx_qa_assignment",
+   "quality_assessments",
+   "assignment_id"
+  ],
+  [
+   "idx_qa_status",
+   "quality_assessments",
+   "status"
+  ],
+  [
+   "idx_qa_predecessor",
+   "quality_assessments",
+   "predecessor_assessment_id"
+  ],
+  [
+   "idx_qaf_assessment",
+   "quality_assessment_findings",
+   "assessment_id"
+  ],
+  [
+   "idx_qaf_outcome",
+   "quality_assessment_findings",
+   "outcome"
+  ],
+  [
+   "idx_qaf_evidence",
+   "quality_assessment_findings",
+   "evidence_id"
+  ],
+  [
+   "idx_hir_assessment",
+   "human_inspection_reviews",
+   "assessment_id"
+  ],
+  [
+   "idx_hir_assignment",
+   "human_inspection_reviews",
+   "assignment_id"
+  ],
+  [
+   "idx_hir_reviewer",
+   "human_inspection_reviews",
+   "reviewer_id"
+  ],
+  [
+   "idx_hir_status",
+   "human_inspection_reviews",
+   "review_status"
+  ],
+  [
+   "idx_hir_priority",
+   "human_inspection_reviews",
+   "priority"
+  ],
+  [
+   "idx_hid_review",
+   "human_inspection_decisions",
+   "review_id"
+  ],
+  [
+   "idx_hid_assessment",
+   "human_inspection_decisions",
+   "assessment_id"
+  ],
+  [
+   "idx_hid_assignment",
+   "human_inspection_decisions",
+   "assignment_id"
+  ],
+  [
+   "idx_hid_type",
+   "human_inspection_decisions",
+   "decision_type"
+  ],
+  [
+   "idx_pm_assessment",
+   "physical_measurements",
+   "assessment_id"
+  ],
+  [
+   "idx_pm_finding",
+   "physical_measurements",
+   "finding_id"
+  ],
+  [
+   "idx_pm_status",
+   "physical_measurements",
+   "verification_status"
+  ],
+  [
+   "idx_ca_assessment",
+   "corrective_actions",
+   "assessment_id"
+  ],
+  [
+   "idx_ca_assignment",
+   "corrective_actions",
+   "assignment_id"
+  ],
+  [
+   "idx_ca_vendor",
+   "corrective_actions",
+   "vendor_id"
+  ],
+  [
+   "idx_ca_status",
+   "corrective_actions",
+   "status"
+  ],
+  [
+   "idx_ca_inspector",
+   "corrective_actions",
+   "assigned_inspector_id"
+  ],
+  [
+   "idx_cae_action",
+   "corrective_action_evidence",
+   "corrective_action_id"
+  ],
+  [
+   "idx_cae_evidence",
+   "corrective_action_evidence",
+   "evidence_id"
+  ],
+  [
+   "idx_ie_assessment",
+   "inspection_escalations",
+   "assessment_id"
+  ],
+  [
+   "idx_ie_review",
+   "inspection_escalations",
+   "review_id"
+  ],
+  [
+   "idx_ie_status",
+   "inspection_escalations",
+   "status"
+  ],
+  [
+   "idx_va_project",
+   "vendor_agreements",
+   "project_id"
+  ],
+  [
+   "idx_va_vendor",
+   "vendor_agreements",
+   "vendor_id"
+  ],
+  [
+   "idx_va_status",
+   "vendor_agreements",
+   "status"
+  ],
+  [
+   "idx_va_code",
+   "vendor_agreements",
+   "agreement_code"
+  ],
+  [
+   "idx_vav_agreement",
+   "vendor_agreement_versions",
+   "agreement_id"
+  ],
+  [
+   "idx_vav_version",
+   "vendor_agreement_versions",
+   "agreement_id, version_number"
+  ],
+  [
+   "idx_pm_project",
+   "project_milestones",
+   "project_id"
+  ],
+  [
+   "idx_pm_agreement",
+   "project_milestones",
+   "agreement_id"
+  ],
+  [
+   "idx_pm_vendor",
+   "project_milestones",
+   "vendor_id"
+  ],
+  [
+   "idx_pm_status",
+   "project_milestones",
+   "status"
+  ],
+  [
+   "idx_pm_code",
+   "project_milestones",
+   "milestone_code"
+  ],
+  [
+   "idx_mwa_milestone",
+   "milestone_work_assignments",
+   "milestone_id"
+  ],
+  [
+   "idx_mwa_assignment",
+   "milestone_work_assignments",
+   "assignment_id"
+  ],
+  [
+   "idx_mv_milestone",
+   "milestone_verifications",
+   "milestone_id"
+  ],
+  [
+   "idx_mv_status",
+   "milestone_verifications",
+   "verification_status"
+  ],
+  [
+   "idx_vpr_project",
+   "vendor_payment_requests",
+   "project_id"
+  ],
+  [
+   "idx_vpr_vendor",
+   "vendor_payment_requests",
+   "vendor_id"
+  ],
+  [
+   "idx_vpr_milestone",
+   "vendor_payment_requests",
+   "milestone_id"
+  ],
+  [
+   "idx_vpr_status",
+   "vendor_payment_requests",
+   "status"
+  ],
+  [
+   "idx_vpr_code",
+   "vendor_payment_requests",
+   "payment_request_code"
+  ],
+  [
+   "idx_prd_request",
+   "payment_request_documents",
+   "payment_request_id"
+  ],
+  [
+   "idx_iv_request",
+   "invoice_verifications",
+   "payment_request_id"
+  ],
+  [
+   "idx_fad_request",
+   "financial_approval_decisions",
+   "payment_request_id"
+  ],
+  [
+   "idx_fad_reviewer",
+   "financial_approval_decisions",
+   "reviewer_id"
+  ],
+  [
+   "idx_fad_type",
+   "financial_approval_decisions",
+   "decision_type"
+  ],
+  [
+   "idx_pa_request",
+   "payment_authorizations",
+   "payment_request_id"
+  ],
+  [
+   "idx_pa_milestone",
+   "payment_authorizations",
+   "milestone_id"
+  ],
+  [
+   "idx_pa_vendor",
+   "payment_authorizations",
+   "vendor_id"
+  ],
+  [
+   "idx_pa_status",
+   "payment_authorizations",
+   "status"
+  ],
+  [
+   "idx_pa_code",
+   "payment_authorizations",
+   "payment_code"
+  ],
+  [
+   "idx_ft_auth",
+   "financial_transactions",
+   "payment_authorization_id"
+  ],
+  [
+   "idx_ft_type",
+   "financial_transactions",
+   "transaction_type"
+  ],
+  [
+   "idx_audit_events_code",
+   "audit_events",
+   "event_code"
+  ],
+  [
+   "idx_audit_events_category",
+   "audit_events",
+   "event_category"
+  ],
+  [
+   "idx_audit_events_project",
+   "audit_events",
+   "project_id"
+  ],
+  [
+   "idx_audit_events_vendor",
+   "audit_events",
+   "vendor_id"
+  ],
+  [
+   "idx_audit_events_outcome",
+   "audit_events",
+   "outcome"
+  ],
+  [
+   "idx_audit_events_chain",
+   "audit_events",
+   "chain_scope, sequence_number"
+  ],
+  [
+   "idx_vendor_scoring_active",
+   "vendor_scoring_configurations",
+   "active"
+  ],
+  [
+   "idx_perf_snapshot_vendor",
+   "vendor_performance_snapshots",
+   "vendor_id"
+  ],
+  [
+   "idx_perf_snapshot_project",
+   "vendor_performance_snapshots",
+   "project_id"
+  ],
+  [
+   "idx_perf_snapshot_calc",
+   "vendor_performance_snapshots",
+   "calculated_at"
+  ],
+  [
+   "idx_report_jobs_user",
+   "analytics_report_jobs",
+   "requested_by"
+  ],
+  [
+   "idx_report_jobs_type",
+   "analytics_report_jobs",
+   "report_type"
+  ],
+  [
+   "idx_report_jobs_created",
+   "analytics_report_jobs",
+   "created_at"
+  ],
+  [
+   "idx_work_zones_exclusive_lock",
+   "work_zones",
+   "is_exclusive_lock_enabled"
+  ],
+  [
+   "idx_evidence_geofence_status",
+   "work_evidence",
+   "geofence_status"
+  ],
+  [
+   "idx_evidence_perceptual_hash",
+   "work_evidence",
+   "perceptual_hash"
+  ],
+  [
+   "idx_evidence_duplicate_status",
+   "work_evidence",
+   "duplicate_status"
+  ],
+  [
+   "idx_evidence_device_integrity",
+   "work_evidence",
+   "device_integrity_status"
+  ],
+  [
+   "idx_evidence_server_receipt",
+   "work_evidence",
+   "server_receipt_timestamp"
+  ],
+  [
+   "idx_workers_code",
+   "workers",
+   "worker_code"
+  ],
+  [
+   "idx_workers_status",
+   "workers",
+   "current_status"
+  ],
+  [
+   "idx_workers_mobile",
+   "workers",
+   "mobile_number"
+  ],
+  [
+   "idx_workers_created_by",
+   "workers",
+   "created_by"
+  ],
+  [
+   "idx_worker_vendor_worker",
+   "worker_vendor_associations",
+   "worker_id"
+  ],
+  [
+   "idx_worker_vendor_vendor",
+   "worker_vendor_associations",
+   "vendor_id"
+  ],
+  [
+   "idx_worker_vendor_status",
+   "worker_vendor_associations",
+   "association_status"
+  ],
+  [
+   "idx_worker_consents_worker",
+   "worker_consents",
+   "worker_id"
+  ],
+  [
+   "idx_worker_documents_worker",
+   "worker_documents",
+   "worker_id"
+  ],
+  [
+   "idx_worker_documents_status",
+   "worker_documents",
+   "document_status"
+  ],
+  [
+   "idx_worker_verif_worker",
+   "worker_identity_verifications",
+   "worker_id"
+  ],
+  [
+   "idx_worker_verif_status",
+   "worker_identity_verifications",
+   "verification_status"
+  ],
+  [
+   "idx_worker_certs_worker",
+   "worker_certifications",
+   "worker_id"
+  ],
+  [
+   "idx_worker_certs_type",
+   "worker_certifications",
+   "certification_type"
+  ],
+  [
+   "idx_worker_certs_expiry",
+   "worker_certifications",
+   "expiry_date"
+  ],
+  [
+   "idx_worker_certs_status",
+   "worker_certifications",
+   "verification_status"
+  ],
+  [
+   "idx_worker_approvals_worker",
+   "worker_approvals",
+   "worker_id"
+  ],
+  [
+   "idx_worker_approvals_reviewer",
+   "worker_approvals",
+   "reviewer_id"
+  ],
+  [
+   "idx_worker_assign_worker",
+   "worker_project_assignments",
+   "worker_id"
+  ],
+  [
+   "idx_worker_assign_project",
+   "worker_project_assignments",
+   "project_id"
+  ],
+  [
+   "idx_worker_assign_zone",
+   "worker_project_assignments",
+   "work_zone_id"
+  ],
+  [
+   "idx_worker_assign_vendor",
+   "worker_project_assignments",
+   "vendor_id"
+  ],
+  [
+   "idx_worker_assign_status",
+   "worker_project_assignments",
+   "assignment_status"
+  ],
+  [
+   "idx_worker_qr_token_hash",
+   "worker_qr_credentials",
+   "token_hash"
+  ],
+  [
+   "idx_worker_qr_worker",
+   "worker_qr_credentials",
+   "worker_id"
+  ],
+  [
+   "idx_worker_qr_status",
+   "worker_qr_credentials",
+   "credential_status"
+  ],
+  [
+   "idx_worker_site_worker",
+   "worker_site_access",
+   "worker_id"
+  ],
+  [
+   "idx_worker_site_project",
+   "worker_site_access",
+   "project_id"
+  ],
+  [
+   "idx_worker_site_zone",
+   "worker_site_access",
+   "work_zone_id"
+  ],
+  [
+   "idx_worker_site_entry",
+   "worker_site_access",
+   "entry_time"
+  ],
+  [
+   "idx_worker_site_exit",
+   "worker_site_access",
+   "exit_time"
+  ],
+  [
+   "idx_worker_site_status",
+   "worker_site_access",
+   "access_status"
+  ],
+  [
+   "idx_worker_incidents_ref",
+   "worker_incidents",
+   "incident_reference"
+  ],
+  [
+   "idx_worker_incidents_project",
+   "worker_incidents",
+   "project_id"
+  ],
+  [
+   "idx_worker_incidents_zone",
+   "worker_incidents",
+   "work_zone_id"
+  ],
+  [
+   "idx_worker_incidents_worker",
+   "worker_incidents",
+   "worker_id"
+  ],
+  [
+   "idx_worker_incidents_status",
+   "worker_incidents",
+   "incident_status"
+  ],
+  [
+   "idx_worker_susp_worker",
+   "worker_access_suspensions",
+   "worker_id"
+  ],
+  [
+   "idx_worker_susp_status",
+   "worker_access_suspensions",
+   "suspension_status"
+  ],
+  [
+   "idx_worker_notif_recipient",
+   "worker_notifications",
+   "recipient_user_id"
+  ],
+  [
+   "idx_worker_notif_read",
+   "worker_notifications",
+   "read_at"
+  ],
+  [
+   "idx_contracts_project",
+   "project_contracts",
+   "project_id"
+  ],
+  [
+   "idx_contracts_contractor",
+   "project_contracts",
+   "contractor_id"
+  ],
+  [
+   "idx_contracts_status",
+   "project_contracts",
+   "status"
+  ],
+  [
+   "idx_contract_docs_contract",
+   "contract_documents",
+   "contract_id"
+  ],
+  [
+   "idx_contract_docs_hash",
+   "contract_documents",
+   "sha256_hash"
+  ],
+  [
+   "idx_req_contract",
+   "contract_requirements",
+   "contract_id"
+  ],
+  [
+   "idx_req_project",
+   "contract_requirements",
+   "project_id"
+  ],
+  [
+   "idx_req_zone",
+   "contract_requirements",
+   "work_zone_id"
+  ],
+  [
+   "idx_req_approval_status",
+   "contract_requirements",
+   "approval_status"
+  ],
+  [
+   "idx_req_category",
+   "contract_requirements",
+   "category"
+  ],
+  [
+   "idx_req_evid_req",
+   "contract_requirement_evidence",
+   "requirement_id"
+  ],
+  [
+   "idx_req_evid_evid",
+   "contract_requirement_evidence",
+   "evidence_id"
+  ],
+  [
+   "idx_req_evid_assign",
+   "contract_requirement_evidence",
+   "assignment_id"
+  ],
+  [
+   "idx_req_evid_status",
+   "contract_requirement_evidence",
+   "status"
+  ],
+  [
+   "idx_defects_project",
+   "infrastructure_defects",
+   "project_id"
+  ],
+  [
+   "idx_defects_zone",
+   "infrastructure_defects",
+   "work_zone_id"
+  ],
+  [
+   "idx_defects_vendor",
+   "infrastructure_defects",
+   "vendor_id"
+  ],
+  [
+   "idx_defects_category",
+   "infrastructure_defects",
+   "category"
+  ],
+  [
+   "idx_defects_status",
+   "infrastructure_defects",
+   "status"
+  ],
+  [
+   "idx_defects_recurring",
+   "infrastructure_defects",
+   "is_recurring"
+  ],
+  [
+   "idx_defect_sim_defect",
+   "defect_similarity_candidates",
+   "defect_id"
+  ],
+  [
+   "idx_defect_sim_candidate",
+   "defect_similarity_candidates",
+   "candidate_defect_id"
+  ],
+  [
+   "idx_defect_hist_defect",
+   "defect_history_events",
+   "defect_id"
+  ],
+  [
+   "idx_risk_assess_project",
+   "project_risk_assessments",
+   "project_id"
+  ],
+  [
+   "idx_risk_assess_level",
+   "project_risk_assessments",
+   "overall_risk_level"
+  ],
+  [
+   "idx_risk_alerts_project",
+   "project_risk_alerts",
+   "project_id"
+  ],
+  [
+   "idx_risk_alerts_category",
+   "project_risk_alerts",
+   "risk_category"
+  ],
+  [
+   "idx_risk_alerts_level",
+   "project_risk_alerts",
+   "risk_level"
+  ],
+  [
+   "idx_risk_alerts_status",
+   "project_risk_alerts",
+   "alert_status"
+  ]
+ ],
+ "unique": [
+  [
+   "uk_system_metadata_key",
+   "system_metadata",
+   "key"
+  ],
+  [
+   "uk_users_email",
+   "users",
+   "email"
+  ],
+  [
+   "uk_refresh_tokens_token_hash",
+   "refresh_tokens",
+   "token_hash"
+  ],
+  [
+   "uk_projects_project_code",
+   "projects",
+   "project_code"
+  ],
+  [
+   "uk_vendors_vendor_code",
+   "vendors",
+   "vendor_code"
+  ],
+  [
+   "uk_work_zones_zone_code",
+   "work_zones",
+   "zone_code"
+  ],
+  [
+   "uk_work_assignments_assignment_code",
+   "work_assignments",
+   "assignment_code"
+  ],
+  [
+   "uk_work_evidence_evidence_code",
+   "work_evidence",
+   "evidence_code"
+  ],
+  [
+   "uk_ai_inferences_inference_code",
+   "ai_inferences",
+   "inference_code"
+  ],
+  [
+   "uk_quality_inspection_templates_template_code",
+   "quality_inspection_templates",
+   "template_code"
+  ],
+  [
+   "uk_criteria_template_code",
+   "quality_inspection_criteria",
+   "template_id, criterion_code"
+  ],
+  [
+   "uk_quality_assessments_assessment_code",
+   "quality_assessments",
+   "assessment_code"
+  ],
+  [
+   "uk_human_inspection_reviews_review_code",
+   "human_inspection_reviews",
+   "review_code"
+  ],
+  [
+   "uk_physical_measurements_measurement_code",
+   "physical_measurements",
+   "measurement_code"
+  ],
+  [
+   "uk_corrective_actions_action_code",
+   "corrective_actions",
+   "action_code"
+  ],
+  [
+   "uk_vendor_agreements_agreement_code",
+   "vendor_agreements",
+   "agreement_code"
+  ],
+  [
+   "uk_project_milestones_milestone_code",
+   "project_milestones",
+   "milestone_code"
+  ],
+  [
+   "uk_milestone_assignment",
+   "milestone_work_assignments",
+   "milestone_id, assignment_id"
+  ],
+  [
+   "uk_vendor_payment_requests_payment_request_code",
+   "vendor_payment_requests",
+   "payment_request_code"
+  ],
+  [
+   "uk_vpr_invoice",
+   "vendor_payment_requests",
+   "project_id, vendor_id, invoice_number"
+  ],
+  [
+   "uk_payment_authorizations_payment_code",
+   "payment_authorizations",
+   "payment_code"
+  ],
+  [
+   "uk_payment_authorizations_authorization_reference",
+   "payment_authorizations",
+   "authorization_reference"
+  ],
+  [
+   "uk_payment_authorizations_idempotency_key",
+   "payment_authorizations",
+   "idempotency_key"
+  ],
+  [
+   "uk_financial_transactions_transaction_reference",
+   "financial_transactions",
+   "transaction_reference"
+  ],
+  [
+   "uk_audit_chain_heads_chain_scope",
+   "audit_chain_heads",
+   "chain_scope"
+  ],
+  [
+   "uk_analytics_report_jobs_report_code",
+   "analytics_report_jobs",
+   "report_code"
+  ],
+  [
+   "uk_workers_worker_code",
+   "workers",
+   "worker_code"
+  ],
+  [
+   "uk_worker_qr_credentials_token_hash",
+   "worker_qr_credentials",
+   "token_hash"
+  ],
+  [
+   "uk_worker_incidents_incident_reference",
+   "worker_incidents",
+   "incident_reference"
+  ],
+  [
+   "uk_project_contracts_contract_code",
+   "project_contracts",
+   "contract_code"
+  ],
+  [
+   "uk_contract_requirements_requirement_code",
+   "contract_requirements",
+   "requirement_code"
+  ],
+  [
+   "uk_infrastructure_defects_defect_code",
+   "infrastructure_defects",
+   "defect_code"
+  ],
+  [
+   "uk_project_risk_assessments_assessment_code",
+   "project_risk_assessments",
+   "assessment_code"
+  ]
+ ],
+ "checks": [
+  [
+   "chk_project_dates",
+   "projects",
+   "target_end_date >= start_date"
+  ],
+  [
+   "chk_project_budget",
+   "projects",
+   "budget > 0"
+  ],
+  [
+   "chk_assignment_dates",
+   "work_assignments",
+   "target_end_date >= planned_start_date"
+  ]
+ ]
+}
