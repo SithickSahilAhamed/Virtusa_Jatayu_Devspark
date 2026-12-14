@@ -1,7 +1,7 @@
 import {element,Fragment,localSignal,derive,observe,stable,reference,authState,themeState} from "../../view";
 
 import { NavLink, routeLocation } from '../../navigation';
-import { LayoutDashboard, FolderKanban, MapPin, Sliders, HardHat, ShieldCheck, Camera, Landmark, BarChart3, History, Users, ChevronLeft, ChevronRight, Briefcase, ExternalLink, GitFork, ClipboardCheck, Wrench, FileSpreadsheet, User, Sparkles, Compass, Award, FileText, HelpCircle } from "../../icons";
+import { LayoutDashboard, FolderKanban, MapPin, Sliders, HardHat, ShieldCheck, Camera, Landmark, BarChart3, History, Users, ChevronLeft, ChevronRight, Briefcase, GitFork, ClipboardCheck, Wrench, FileSpreadsheet, User, Sparkles, Compass, Award, FileText, HelpCircle } from "../../icons";
 
 import { BrandLogo } from '../common/BrandLogo';
 
@@ -211,11 +211,7 @@ export const AppSidebar = ({ collapsed, onToggleCollapse, mobileOpen, onCloseMob
                                     element("span", { className: `w-5 h-5 rounded-md ${sub.tileBg} text-white flex items-center justify-center shrink-0` },
                                         element(SubIcon, { className: "w-3 h-3" })),
                                     element("span", { className: "truncate flex-1" }, sub.label)));
-                            }),
-                            cat.id === 'identity-help' && (element("a", { href: "https://github.com/ibharath-ofcl/InfraPulse-Vendor-Work-Allocation", target: "_blank", rel: "noopener noreferrer", className: "flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-slate-600 hover:text-[#2563EB] hover:bg-white/80 font-medium transition-colors" },
-                                element("span", { className: "w-5 h-5 rounded-md bg-slate-600 text-white flex items-center justify-center shrink-0" },
-                                    element(ExternalLink, { className: "w-3 h-3" })),
-                                element("span", { className: "truncate flex-1" }, "System Docs")))))));
+                            })))));
                 })),
             user && !isMini && (element("div", { className: "p-2.5 border-t border-slate-100 bg-slate-50/70 shrink-0" },
                 element(NavLink, { to: "/profile", onClick: onCloseMobile, className: "flex items-center gap-2.5 p-2 rounded-xl bg-white border border-slate-200/80 hover:border-blue-300 transition-all shadow-2xs group" },
